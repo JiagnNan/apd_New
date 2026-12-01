@@ -52,3 +52,58 @@ func IsAllDigits(s string) bool {
 	}
 	return true
 }
+
+func IsAppleOrGoogle(phoneNumber string) bool {
+	switch phoneNumber {
+	case "8619920248888": //谷歌审核账号
+		return true
+	case "8619920249999": //谷歌审核账号
+		return true
+	case "audit.account_1@gmail.com": //谷歌审核账号
+		return true
+	case "audit.account_2@gmail.com": //谷歌审核账号
+		return true
+	case "8619920246666": //苹果审核账号
+		return true
+	case "12024666666": //苹果审核账号
+		return true
+	case "12024777777": //苹果审核账号
+		return true
+	}
+	return false
+}
+
+func DoNotSendSMS(phoneNumber string) bool {
+	if strings.Contains(phoneNumber, "@") {
+		return false
+	}
+	//审核账号
+	if IsAppleOrGoogle(phoneNumber) {
+		return true
+	}
+	//屏蔽垃圾脚本短信
+	if strings.HasPrefix(phoneNumber, "254") {
+		return true
+	}
+	//debug
+	if strings.HasPrefix(phoneNumber, "86999") || strings.HasPrefix(phoneNumber, "299") {
+		return true
+	}
+	//
+	if strings.HasPrefix(phoneNumber, "86162") ||
+		strings.HasPrefix(phoneNumber, "86165") ||
+		strings.HasPrefix(phoneNumber, "86167") ||
+		strings.HasPrefix(phoneNumber, "86170") ||
+		strings.HasPrefix(phoneNumber, "86171") ||
+		strings.HasPrefix(phoneNumber, "86174") ||
+		strings.HasPrefix(phoneNumber, "86140") ||
+		strings.HasPrefix(phoneNumber, "86141") ||
+		strings.HasPrefix(phoneNumber, "86144") ||
+		strings.HasPrefix(phoneNumber, "86146") ||
+		strings.HasPrefix(phoneNumber, "86148") ||
+		strings.HasPrefix(phoneNumber, "861349") ||
+		strings.HasPrefix(phoneNumber, "86192") {
+		return true
+	}
+	return false
+}
