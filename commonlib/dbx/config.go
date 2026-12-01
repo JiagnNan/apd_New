@@ -1,7 +1,11 @@
 package dbx
 
-import "time"
+import (
+	"gorm.io/gorm"
+	"time"
+)
 
+type DB = gorm.DB
 type Config struct {
 	DataSource    string
 	DSN           string
