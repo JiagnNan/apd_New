@@ -11,6 +11,7 @@ import (
 	"github.com/JiagnNan/apd_New/server/service/auth"
 	"github.com/JiagnNan/apd_New/server/service/base"
 	"github.com/JiagnNan/apd_New/server/service/im"
+	"github.com/JiagnNan/apd_New/server/service/sms"
 	"github.com/JiagnNan/apd_New/server/service/user"
 	"github.com/zeromicro/go-zero/core/logx"
 	"gorm.io/gorm"
@@ -25,6 +26,7 @@ type ServiceContext struct {
 	AuthSvc    *auth.AuthSvc
 	UserSvc    *user.UserSvc
 	BaseSvc    *base.BaseSvc
+	SmsSvc     *sms.SmsSvc
 	IM         *im.Service
 	IMSessions *auth2.SessionDao
 	IMTokens   *jwt.Manager
@@ -54,7 +56,7 @@ func NewServiceContext(c config.Config) *ServiceContext {
 	authSvc := auth.NewAuthSvc(authDao, sessionDao, manager)
 
 	userDao := user2.NewUserDao(db)
-
+	smsSvc := sms.NewSmsSvc(redisClient)
 	baseSvc := base.NewBaseSvc(redisClient, userDao)
 	userSvc := user.NewUserSvc(userDao, baseSvc)
 
@@ -65,6 +67,7 @@ func NewServiceContext(c config.Config) *ServiceContext {
 		AuthSvc:    authSvc,
 		UserSvc:    userSvc,
 		BaseSvc:    baseSvc,
+		SmsSvc:     smsSvc,
 		IM:         imService,
 		IMSessions: sessionDao,
 		IMTokens:   manager,
