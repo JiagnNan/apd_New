@@ -1,12 +1,183 @@
-package base
+package sms
 
 import (
+	"context"
+	"fmt"
+	"github.com/JiagnNan/apd_New/commonlib/config"
+	"github.com/JiagnNan/apd_New/commonlib/errorx"
+	"github.com/JiagnNan/apd_New/commonlib/mdata"
+	"github.com/JiagnNan/apd_New/commonlib/pkg/log"
 	"github.com/JiagnNan/apd_New/commonlib/redisx"
-	"github.com/JiagnNan/apd_New/server/service/base"
-	"golang.org/x/net/context"
+	"github.com/JiagnNan/apd_New/commonlib/utils/convert"
+	utils "github.com/JiagnNan/apd_New/commonlib/utils/phone"
+	"strings"
+	"time"
 )
 
-func (b *base.BaseSvc)CheckIpBlacklist (ctx context.Context,ip string) bool {
+type SmsSvc struct {
+	redisClient *redisx.Client
+}
+
+func NewSmsSvc(redisClient *redisx.Client) *SmsSvc {
+	return &SmsSvc{
+		redisClient: redisClient,
+	}
+}
+func (s *SmsSvc) GetSmsIpCount(ctx context.Context, ip string) (int64, error) {
+	key := fmt.Sprintf("sms:ip:limit:%s:%s", time.Now().Format("2006.01.02"), ip)
+	return s.getRedisCount(ctx, key)
+}
+
+func (s *SmsSvc) GetSmsDeviceCount(ctx context.Context, deviceId string) (int64, error) {
+	key := fmt.Sprintf("sms:device:limit:%s:%s", time.Now().Format("2006.01.02"), deviceId)
+	return s.getRedisCount(ctx, key)
+}
+
+func (s *SmsSvc) GetEmailCount(ctx context.Context) (int64, error) {
+	key := "email:limit:" + time.Now().Format("2006.01.02")
+	return s.getRedisCount(ctx, key)
+}
+
+func (s *SmsSvc) GetEmailIpCount(ctx context.Context, ip string) (int64, error) {
+	key := fmt.Sprintf("email:ip:limit:%s:%s", time.Now().Format("2006.01.02"), ip)
+	return s.getRedisCount(ctx, key)
+}
+
+func (s *SmsSvc) GetEmailDeviceCount(ctx context.Context, deviceId string) (int64, error) {
+	key := fmt.Sprintf("email:device:limit:%s:%s", time.Now().Format("2006.01.02"), deviceId)
+	return s.getRedisCount(ctx, key)
+}
+
+func (s *SmsSvc) getRedisCount(ctx context.Context, key string) (int64, error) {
+	get, err := s.redisClient.Get(ctx, key)
+	count, _ := convert.ParseInt64(get)
+	if redisx.IsNil(err) {
+		s.redisClient.Set(ctx, key, 1, 0).Error()
+	}
+	s.redisClient.Incr(ctx, key)
+	return count, err
+}
+
+func (s *SmsSvc) CheckIpBlacklist(ctx context.Context, ip string) (bool, error) {
 	key := "sms:ip:blacklist"
-	redisx.
+	_, err := s.redisClient.Get(ctx, key)
+	if err != nil {
+		return false, err
+	}
+	return true, err
+}
+
+func (s *SmsSvc) CheckCountryBlacklist(ctx context.Context, country, phone string) bool {
+	if country == "299" {
+		return false
+	}
+	key := "sms:country:blacklist"
+	_, err := s.redisClient.Get(ctx, key)
+	if err != nil {
+		return false
+	}
+	//审核账号
+	if utils.IsAppleOrGoogle(phone) {
+		return false
+	}
+	if strings.HasPrefix(phone, "86999") {
+		return false
+	}
+	return true
+}
+
+func (s *SmsSvc) SendSMS(ctx context.Context, phone, code string) (err error) {
+	if utils.DoNotSendSMS(phone) {
+		return
+	}
+	err = s.checkSend(ctx, phone)
+	if err != nil {
+		return
+	}
+	go func(ctx context.Context) {
+		if strings.Contains(phone, "@") { //邮箱
+			err = SendEmail(ctx, phone, code)
+		} else {
+			if strings.HasPrefix(phone, "86") { //大陆
+				//err = SendSMSBao(ctx, phone, code)
+				err = SendSMSYP_CN(ctx, phone, code) //海外
+			} else {
+				err = SendSMSYP(ctx, phone, code) //海外
+			}
+		}
+		if err != nil {
+			log.Errorx(ctx, "SendSMS %s Err:%s", phone, err)
+		}
+	}(context.WithoutCancel(ctx))
+	return nil
+}
+func (s *SmsSvc) checkSend(ctx context.Context, phone string) (err error) {
+	if strings.Contains(phone, "@") {
+		err = s.checkSendEmail(ctx, phone)
+	} else {
+		err = s.checkSendSMS(ctx, phone)
+	}
+	return err
+}
+
+func (s *SmsSvc) checkSendSMS(ctx context.Context, phone string) error {
+	md := mdata.FromContext(ctx)
+	IpMaxSmsLimit := config.GetBaseConfig(config.IpMaxSmsLimit).ValToInt32()         //相同IP每日最大发送短信数量
+	DeviceMaxSmsLimit := config.GetBaseConfig(config.DeviceMaxSmsLimit).ValToInt32() //相同设备每日最大发送短信数量
+	blacklist, err := s.CheckIpBlacklist(ctx, md.ClientIp)
+	if err != nil || blacklist {
+		return errorx.ERR_SENDCODE_OVERRUN
+	}
+	if IpMaxSmsLimit > 0 {
+		count, err := s.GetSmsIpCount(ctx, md.ClientIp)
+		if err != nil {
+			return errorx.ERR_SENDCODE_OVERRUN
+		}
+		if int32(count) > IpMaxSmsLimit {
+			return errorx.ERR_SENDCODE_OVERRUN
+		}
+	}
+	if DeviceMaxSmsLimit > 0 {
+		count, err := s.GetSmsDeviceCount(ctx, md.DeviceId)
+		if err != nil {
+			return errorx.ERR_SENDCODE_OVERRUN
+		}
+		if int32(count) > DeviceMaxSmsLimit {
+			return errorx.ERR_SENDCODE_OVERRUN
+		}
+	}
+	return nil
+}
+func (s *SmsSvc) checkSendEmail(ctx context.Context, phone string) (err error) {
+	md := mdata.FromContext(ctx)
+	MaxEmailLimit := config.GetBaseConfig(config.MaxEmailLimit).ValToInt32()             //每日最大发送邮件数量
+	IpMaxEmailLimit := config.GetBaseConfig(config.IpMaxEmailLimit).ValToInt32()         //相同IP每日最大发送邮件数量
+	DeviceMaxEmailLimit := config.GetBaseConfig(config.DeviceMaxEmailLimit).ValToInt32() //相同设备每日最大发送邮件数量
+	ok, _ := s.CheckIpBlacklist(ctx, md.ClientIp)
+	if ok {
+		log.Infox(ctx, "ip黑名单发送验证码:%s", md.ClientIp)
+		return errorx.ERR_SENDCODE_OVERRUN
+	}
+	if MaxEmailLimit > 0 {
+
+	}
+	if IpMaxEmailLimit > 0 {
+		count, err := s.GetEmailIpCount(ctx, md.ClientIp)
+		if err != nil {
+			return err
+		}
+		if int32(count) > MaxEmailLimit {
+			return errorx.ERR_SENDCODE_OVERRUN
+		}
+	}
+	if DeviceMaxEmailLimit > 0 {
+		count, err := s.GetEmailDeviceCount(ctx, md.ClientIp)
+		if err != nil {
+			return err
+		}
+		if int32(count) > DeviceMaxEmailLimit {
+			return errorx.ERR_SENDCODE_OVERRUN
+		}
+	}
+	return nil
 }
