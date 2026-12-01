@@ -28,7 +28,7 @@ func (s *AuthSvc) CheckPhoneCode(ctx context.Context, phoneNumber, phoneCode str
 	if err != nil {
 		return nil, err
 	}
-	code, err := s.userDao.GetAuthCode(ctx, number, codeType)
+	code, err := s.GetAuthCode(ctx, number, codeType)
 	if err != nil {
 		log.Warnx(ctx, "GetAuthCode err:%v", err)
 		return nil, errorx.ERR_PHONE_CODE_INVALID
@@ -41,6 +41,19 @@ func (s *AuthSvc) CheckPhoneCode(ctx context.Context, phoneNumber, phoneCode str
 	}
 
 	return code, nil
+}
+func (s *AuthSvc) GetAuthCode(ctx context.Context, phoneNumber string, codeType model.CodeType) (*model.AuthCode, error) {
+	if !codeType.Valid() {
+		return nil, errorx.ERR_PARAM_INVALID
+	}
+	code, err := s.userDao.GetAuthCode(ctx, phoneNumber, codeType)
+	if err != nil {
+		return nil, err
+	}
+	return code, nil
+}
+func (s *AuthSvc) SaveAuthCode(ctx context.Context, v *model.AuthCode) error {
+	return s.userDao.SaveAuthCode(ctx, v)
 }
 func (s *AuthSvc) DeletedAuthCode(ctx context.Context, phoneNumber string, codeType model.CodeType) error {
 	err := s.userDao.DeleteAuthCode(ctx, phoneNumber, codeType)
