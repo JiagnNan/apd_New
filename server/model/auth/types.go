@@ -8,6 +8,15 @@ const (
 	CodeTypeRegister
 )
 
+func (t CodeType) Valid() bool {
+	switch t {
+	case CodeTypeLogin, CodeTypeRegister:
+		return true
+	default:
+		return false
+	}
+}
+
 type ActionType uint8
 
 const (
