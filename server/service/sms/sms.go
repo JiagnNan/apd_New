@@ -60,7 +60,7 @@ func (s *SmsSvc) getRedisCount(ctx context.Context, key string) (int64, error) {
 
 func (s *SmsSvc) CheckIpBlacklist(ctx context.Context, ip string) (bool, error) {
 	key := "sms:ip:blacklist"
-	_, err := s.redisClient.Get(ctx, key)
+	_, err := s.redisClient.HGet(ctx, key, ip)
 	if err != nil {
 		return false, err
 	}
@@ -72,7 +72,7 @@ func (s *SmsSvc) CheckCountryBlacklist(ctx context.Context, country, phone strin
 		return false
 	}
 	key := "sms:country:blacklist"
-	_, err := s.redisClient.Get(ctx, key)
+	_, err := s.redisClient.HGet(ctx, key, "all")
 	if err != nil {
 		return false
 	}
@@ -96,13 +96,14 @@ func (s *SmsSvc) SendSMS(ctx context.Context, phone, code string) (err error) {
 	}
 	go func(ctx context.Context) {
 		if strings.Contains(phone, "@") { //邮箱
-			err = SendEmail(ctx, phone, code)
+			err = s.SendEmail(ctx, phone, code)
+			err = s.setCode(ctx, phone, code)
 		} else {
 			if strings.HasPrefix(phone, "86") { //大陆
 				//err = SendSMSBao(ctx, phone, code)
-				err = SendSMSYP_CN(ctx, phone, code) //海外
+				err = s.setCode(ctx, phone, code) //海外
 			} else {
-				err = SendSMSYP(ctx, phone, code) //海外
+				err = s.setCode(ctx, phone, code) //海外
 			}
 		}
 		if err != nil {
@@ -148,6 +149,7 @@ func (s *SmsSvc) checkSendSMS(ctx context.Context, phone string) error {
 	}
 	return nil
 }
+
 func (s *SmsSvc) checkSendEmail(ctx context.Context, phone string) (err error) {
 	md := mdata.FromContext(ctx)
 	MaxEmailLimit := config.GetBaseConfig(config.MaxEmailLimit).ValToInt32()             //每日最大发送邮件数量
@@ -159,7 +161,13 @@ func (s *SmsSvc) checkSendEmail(ctx context.Context, phone string) (err error) {
 		return errorx.ERR_SENDCODE_OVERRUN
 	}
 	if MaxEmailLimit > 0 {
-
+		count, err := s.GetEmailCount(ctx)
+		if err != nil {
+			return err
+		}
+		if int32(count) > MaxEmailLimit {
+			return errorx.ERR_SENDCODE_OVERRUN
+		}
 	}
 	if IpMaxEmailLimit > 0 {
 		count, err := s.GetEmailIpCount(ctx, md.ClientIp)
