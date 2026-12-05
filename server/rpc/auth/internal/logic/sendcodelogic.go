@@ -2,6 +2,7 @@ package logic
 
 import (
 	"context"
+	"errors"
 	"github.com/JiagnNan/apd_New/commonlib/dbx"
 	"github.com/JiagnNan/apd_New/commonlib/errorx"
 	"github.com/JiagnNan/apd_New/commonlib/mdata"
@@ -9,6 +10,7 @@ import (
 	"github.com/JiagnNan/apd_New/commonlib/utils/convert"
 	utils "github.com/JiagnNan/apd_New/commonlib/utils/phone"
 	model "github.com/JiagnNan/apd_New/server/model/auth"
+	"github.com/JiagnNan/apd_New/server/service/phone"
 	"strings"
 	"time"
 
@@ -35,7 +37,6 @@ func NewSendCodeLogic(ctx context.Context, svcCtx *svc.ServiceContext) *SendCode
 func (l *SendCodeLogic) SendCode(in *authpb.SendCodeReq) (*authpb.SendCodeResp, error) {
 	var phoneNumber string
 	var err error
-	var isPhone bool
 	var country *utils.Country
 	var codeType model.CodeType
 
@@ -46,7 +47,6 @@ func (l *SendCodeLogic) SendCode(in *authpb.SendCodeReq) (*authpb.SendCodeResp, 
 		if err != nil {
 			return nil, errorx.ERR_PHONE_NUMBER_INVALID
 		}
-		isPhone = true
 	}
 	md := mdata.FromContext(l.ctx)
 
@@ -76,7 +76,14 @@ func (l *SendCodeLogic) SendCode(in *authpb.SendCodeReq) (*authpb.SendCodeResp, 
 	if err != nil {
 		return nil, err
 	}
-	var sentType model.CodeType
+	//判断在线状态
+	var sentType phone.ActionType
+	if phone.CheckHasOnlineSession(l.ctx, userId) {
+		sentType = phone.ActionTypeAPP
+	} else {
+		sentType = phone.ActionTypeSMS
+	}
+
 	if code != nil && code.ExpiresTime-time.Now().Unix() < 30 && code.Deleted == 1 {
 		res := &authpb.SendCodeResp{
 			PhoneCode: code.Code,
@@ -87,7 +94,6 @@ func (l *SendCodeLogic) SendCode(in *authpb.SendCodeReq) (*authpb.SendCodeResp, 
 		}
 		return res, nil
 	}
-	//判断状态
 
 	//创建新的code
 	code = &model.AuthCode{
@@ -104,6 +110,34 @@ func (l *SendCodeLogic) SendCode(in *authpb.SendCodeReq) (*authpb.SendCodeResp, 
 	if err != nil {
 		return nil, errorx.ERR_BAD_REQUEST
 	}
+	if sentType == phone.ActionTypeSMS {
+		err := l.svcCtx.SmsSvc.SendSMS(l.ctx, phoneNumber, code.Code)
+		if err != nil {
+			l.svcCtx.AuthSvc.DeletedAuthCode(l.ctx, phoneNumber, codeType)
 
-	return &authpb.SendCodeResp{}, nil
+			if errors.Is(err, errorx.ERR_SENDCODE_OVERRUN) {
+				if userId == 0 {
+					if !strings.Contains(in.Number, "@") {
+						return nil, errorx.ERR_SMS_ERROR_TO_EMAIL
+					}
+					return nil, err
+				}
+			} else {
+				return nil, errorx.ERR_SMS_ERROR_TO_EMAIL
+			}
+			return nil, err
+		}
+	} else {
+		log.Errorx(l.ctx, "当前发送类型不是：ActionTypeSMS")
+		log.Infox(l.ctx, "---当前手机号%d,当前验证码:%d", phoneNumber, code.Code)
+		return nil, errorx.ERR_SMS_ERROR_TO_EMAIL
+	}
+
+	return &authpb.SendCodeResp{
+		PhoneCode: code.Code,
+		SentType:  string(sentType),
+		CodeType:  string(codeType),
+		NextType:  string(codeType),
+		TimeOut:   60,
+	}, nil
 }
