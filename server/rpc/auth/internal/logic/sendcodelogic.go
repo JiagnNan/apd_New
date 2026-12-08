@@ -3,7 +3,6 @@ package logic
 import (
 	"context"
 	"errors"
-	"github.com/JiagnNan/apd_New/commonlib/dbx"
 	"github.com/JiagnNan/apd_New/commonlib/errorx"
 	"github.com/JiagnNan/apd_New/commonlib/mdata"
 	"github.com/JiagnNan/apd_New/commonlib/pkg/log"
@@ -58,7 +57,7 @@ func (l *SendCodeLogic) SendCode(in *authpb.SendCodeReq) (*authpb.SendCodeResp, 
 		return nil, errorx.ERR_SENDCODE_OVERRUN
 	}
 	userInfo, err := l.svcCtx.UserSvc.GetUserIdByPhoneOrEmail(l.ctx, phoneNumber)
-	if err != nil && !dbx.IsNotFound(err) {
+	if err != nil && !errors.Is(err, errorx.ERR_USER_NOT_EXISTED) {
 		return nil, err
 	}
 
@@ -72,10 +71,8 @@ func (l *SendCodeLogic) SendCode(in *authpb.SendCodeReq) (*authpb.SendCodeResp, 
 		}
 	}
 	codeType = model.CodeType(convert.ParseUint8(in.CodeType))
-	code, err := l.svcCtx.AuthSvc.GetAuthCode(l.ctx, phoneNumber, codeType)
-	if err != nil {
-		return nil, err
-	}
+	code, _ := l.svcCtx.AuthSvc.GetAuthCode(l.ctx, phoneNumber, codeType)
+
 	//判断在线状态
 	var sentType phone.ActionType
 	if phone.CheckHasOnlineSession(l.ctx, userId) {
@@ -94,13 +91,14 @@ func (l *SendCodeLogic) SendCode(in *authpb.SendCodeReq) (*authpb.SendCodeResp, 
 		}
 		return res, nil
 	}
+	phoneCode, err := phone.RandPhoneCode(phoneNumber)
 
 	//创建新的code
 	code = &model.AuthCode{
 		ID:          code.ID,
 		UserID:      userId,
 		Number:      code.Number,
-		Code:        code.Code,
+		Code:        phoneCode,
 		CodeType:    code.CodeType,
 		SendType:    code.SendType,
 		ExpiresTime: time.Now().Unix() + 60*5,

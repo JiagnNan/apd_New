@@ -5,6 +5,7 @@ package auth
 
 import (
 	"context"
+	"github.com/JiagnNan/apd_New/server/rpc/auth/authpb"
 
 	"github.com/JiagnNan/apd_New/api-gateway/internal/svc"
 	"github.com/JiagnNan/apd_New/api-gateway/internal/types"
@@ -27,6 +28,21 @@ func NewSendCodeLogic(ctx context.Context, svcCtx *svc.ServiceContext) *SendCode
 }
 
 func (l *SendCodeLogic) SendCode(req *types.SendCodeReq) (resp *types.SendCodeResp, err error) {
-		l.svcCtx.
-	return
+	v, err := l.svcCtx.Auth.SendCode(l.ctx, &authpb.SendCodeReq{
+		Number:   req.Number,
+		CodeType: req.CodeType,
+	})
+	if err != nil {
+		return nil, err
+	}
+	res := &types.SendCodeResp{
+		PhoneCode: v.PhoneCode,
+		SentType:  v.SentType,
+		CodeType:  v.CodeType,
+		NextType:  v.NextType,
+		TimeOut:   v.TimeOut,
+		ExpiresAt: v.ExpiresAt,
+	}
+
+	return res, nil
 }

@@ -12,7 +12,7 @@ Etcd:
   Key: auth.rpc
 
 
-Mysql:
+MysqlConf:
   DataSource: root:root@tcp(127.0.0.1:3306)/apd?charset=utf8mb4&parseTime=true&loc=Asia%2FShanghai
   MaxIdleConn: 10
   MaxOpenConn: 100
@@ -20,7 +20,7 @@ Mysql:
   SlowThreshold: 200
 
 RedisConf:
-  - Host: 127.0.0.1:6381
+    Host: 127.0.0.1:6381
     Type: node
     Pass: ""
     DB: 0
@@ -28,10 +28,11 @@ RedisConf:
     MinIdleConns: 5
 
 AuthKey:
-  AccessSecret: ""
+  AccessSecret: "apd-access-0a7f3c9e5b1d8426f0c3a9e7b5d2146c"
   AccessExpire: 3600
-  RefreshSecret: ""
+  RefreshSecret: "apd-refresh-9e2b6d148c0f7a35e8b1c4d7092fa6b3"
   RefreshExpire: 7200
+
 
 PhoneCode:
   Expire: 600

@@ -5,6 +5,7 @@ import (
 	"errors"
 	"github.com/JiagnNan/apd_New/commonlib/mdata"
 	modelAuth "github.com/JiagnNan/apd_New/server/model/auth"
+	"github.com/JiagnNan/apd_New/server/service/phone"
 	"strings"
 
 	"github.com/JiagnNan/apd_New/commonlib/errorx"
@@ -59,6 +60,7 @@ func (l *RegisterLogic) Register(in *authpb.RegisterReq) (*authpb.TokenResp, err
 	}
 
 	user, err := l.svcCtx.UserSvc.GetUserIdByPhoneOrEmail(l.ctx, phoneNumber)
+
 	if err != nil && !errors.Is(err, errorx.ERR_USER_NOT_EXISTED) {
 		return nil, err
 	}
@@ -66,6 +68,7 @@ func (l *RegisterLogic) Register(in *authpb.RegisterReq) (*authpb.TokenResp, err
 	if user != nil {
 		return nil, errorx.ERR_DUPLICATE_REGISTERATION
 	}
+
 	//软删除验证码
 	if err := l.svcCtx.AuthSvc.ConsumeAuthCode(l.ctx, checkedCode); err != nil {
 		return nil, err
@@ -83,7 +86,7 @@ func (l *RegisterLogic) Register(in *authpb.RegisterReq) (*authpb.TokenResp, err
 		t = modelAuth.PhoneLoginType
 	}
 
-	err = l.svcCtx.AuthSvc.Login(l.ctx, user.Id, modelAuth.ActionTypeRegister, t, user.CountryCode)
+	err = l.svcCtx.AuthSvc.Login(l.ctx, user.Id, phone.ActionTypeRegister, t, user.CountryCode)
 	if err != nil {
 		return nil, err
 	}

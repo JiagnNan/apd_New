@@ -23,15 +23,15 @@ type RegisterReq struct {
 
 type SendCodeReq struct {
 	Number   string `json:"number"`
-	CodeType uint   `json:"codeType"`
+	CodeType string `json:"codeType"`
 }
 
 type SendCodeResp struct {
 	PhoneCode string `json:"phoneCode"` // 验证码，开发或应用内验证码场景返回
 	SentType  string `json:"sentType"`  // 本次发送类型：sms/email/app
-	CodeType  uint   `json:"codeType"`  //发送场景
+	CodeType  string `json:"codeType"`  //发送场景
 	NextType  string `json:"nextType"`  // 下次建议发送类型
-	Timeout   int64  `json:"timeout"`   // 再次发送等待时间，单位秒
+	TimeOut   int64  `json:"timeOut"`   // 再次发送等待时间，单位秒
 	ExpiresAt int64  `json:"expiresAt"` // 验证码过期时间，Unix 秒
 }
 

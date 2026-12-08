@@ -4,12 +4,14 @@ import (
 	"context"
 	"flag"
 	"fmt"
-	"time"
-
+	baseConfig "github.com/JiagnNan/apd_New/commonlib/config"
+	"github.com/JiagnNan/apd_New/commonlib/errorx"
 	"github.com/JiagnNan/apd_New/server/rpc/auth/authpb"
 	"github.com/JiagnNan/apd_New/server/rpc/auth/internal/config"
 	"github.com/JiagnNan/apd_New/server/rpc/auth/internal/server"
 	"github.com/JiagnNan/apd_New/server/rpc/auth/internal/svc"
+	"os"
+	"time"
 
 	"github.com/zeromicro/go-zero/core/conf"
 	"github.com/zeromicro/go-zero/core/logx"
@@ -26,12 +28,17 @@ var configFile = flag.String("f", "etc/auth.yaml", "the config file")
 func main() {
 	flag.Parse()
 
+	fileData, err := os.ReadFile("tbiz.yaml")
+
+	if err != nil {
+		panic(err)
+	}
 	var c config.Config
 	conf.MustLoad(*configFile, &c)
 	ctx := svc.NewServiceContext(c)
 
 	bootCtx, cancel := context.WithTimeout(context.Background(), userCodeRefillTimeout)
-	err := ctx.BaseSvc.SupplementUserCodes(bootCtx)
+	err = ctx.BaseSvc.SupplementUserCodes(bootCtx)
 	cancel()
 	if err != nil {
 		logx.Errorf("启动补号失败: %v", err)
@@ -44,11 +51,17 @@ func main() {
 			reflection.Register(grpcServer)
 		}
 	})
+	s.AddUnaryInterceptors(errorx.UnaryServerInterceptor)
 	defer s.Stop()
 
 	refillCtx, stopRefill := context.WithCancel(context.Background())
 	defer stopRefill()
 	go runUserCodeRefill(refillCtx, ctx)
+
+	err = baseConfig.Init(fileData)
+	if err != nil {
+		return
+	}
 
 	fmt.Printf("Starting rpc server at %s...\n", c.ListenOn)
 	s.Start()

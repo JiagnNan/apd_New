@@ -11,13 +11,13 @@ import (
 
 type ServiceContext struct {
 	Config config.Config
-	IMAuth authpb.AuthClient
+	Auth   authpb.AuthClient
 }
 
 func NewServiceContext(c config.Config) *ServiceContext {
 	svc := &ServiceContext{Config: c}
-	if c.IMAuthRPC != nil {
-		svc.IMAuth = authpb.NewAuthClient(zrpc.MustNewClient(*c.IMAuthRPC).Conn())
+	if c.AuthRPC != nil {
+		svc.Auth = authpb.NewAuthClient(zrpc.MustNewClient(*c.AuthRPC).Conn())
 	}
 	return svc
 }

@@ -1,6 +1,9 @@
 package phone
 
-import "golang.org/x/net/context"
+import (
+	utils "github.com/JiagnNan/apd_New/commonlib/utils/phone"
+	"golang.org/x/net/context"
+)
 
 type PhoneSvc struct {
 }
@@ -22,4 +25,9 @@ const (
 
 func CheckHasOnlineSession(ctx context.Context, userId int64) bool {
 	return userId != 0
+}
+
+// 所有账号统一生成加密随机五位验证码，不因短信开关或测试账号返回固定码。
+func RandPhoneCode(_ string) (string, error) {
+	return utils.RandomDigits(5)
 }

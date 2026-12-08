@@ -6,6 +6,11 @@ package main
 import (
 	"flag"
 	"fmt"
+	"github.com/JiagnNan/apd_New/commonlib/errorx"
+	"github.com/JiagnNan/apd_New/commonlib/response"
+	"github.com/zeromicro/go-zero/rest/httpx"
+	"golang.org/x/net/context"
+	"net/http"
 
 	"github.com/JiagnNan/apd_New/api-gateway/internal/config"
 	"github.com/JiagnNan/apd_New/api-gateway/internal/handler"
@@ -23,7 +28,19 @@ func main() {
 	var c config.Config
 	conf.MustLoad(*configFile, &c)
 
+	//	???
+	httpx.SetErrorHandlerCtx(func(ctx context.Context, err error) (int, any) {
+		if rpcErr, ok := errorx.FromError(err); ok {
+			return rpcErr.HTTPStatus(), response.Failure(rpcErr.ErrorCode, rpcErr.MessageKey)
+		}
+		return http.StatusInternalServerError,
+			response.Failure(errorx.ERR_SERVER_INTERNAL.ErrorCode, errorx.ERR_SERVER_INTERNAL.MessageKey)
+	})
+
 	server := rest.MustNewServer(c.RestConf)
+
+	server.Use(middleware.Mdata(c.Auth.AccessSecret, c.CountryRouting))
+
 	defer server.Stop()
 
 	ctx := svc.NewServiceContext(c)

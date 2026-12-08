@@ -8,6 +8,7 @@ import (
 	modelAuth "github.com/JiagnNan/apd_New/server/model/auth"
 	"github.com/JiagnNan/apd_New/server/rpc/auth/authpb"
 	"github.com/JiagnNan/apd_New/server/rpc/auth/internal/svc"
+	"github.com/JiagnNan/apd_New/server/service/phone"
 
 	"github.com/zeromicro/go-zero/core/logx"
 )
@@ -34,15 +35,22 @@ func (l *NumberLoginLogic) NumberLogin(in *authpb.NumberLoginReq) (*authpb.Token
 	if err != nil {
 		return nil, err
 	}
+
 	checkedCode, err := l.svcCtx.AuthSvc.CheckPhoneCode(l.ctx, phoneNumber, in.Code, modelAuth.CodeTypeLogin)
 	if err != nil {
 		return nil, err
 	}
+
 	user, err := l.svcCtx.UserSvc.GetUserIdByPhoneOrEmail(l.ctx, phoneNumber)
 	if err != nil {
 		return nil, err
 	}
+
+	if user.IsLogoff != 0 || user.BlackTime != 0 {
+		return nil, errorx.ERR_USER_STATUS_ABNORMAL
+	}
 	platform := mdata.FromContext(l.ctx).Platform
+
 	switch platform {
 	case "web", "android", "ios":
 	default:
@@ -59,7 +67,7 @@ func (l *NumberLoginLogic) NumberLogin(in *authpb.NumberLoginReq) (*authpb.Token
 	if err := l.svcCtx.AuthSvc.ConsumeAuthCode(l.ctx, checkedCode); err != nil {
 		return nil, err
 	}
-	err = l.svcCtx.AuthSvc.Login(l.ctx, user.Id, modelAuth.ActionTypeLogin, t, user.CountryCode)
+	err = l.svcCtx.AuthSvc.Login(l.ctx, user.Id, phone.ActionTypeLogin, t, user.CountryCode)
 	if err != nil {
 		return nil, err
 	}

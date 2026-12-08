@@ -5,6 +5,7 @@ package auth
 
 import (
 	"context"
+	"github.com/JiagnNan/apd_New/server/rpc/auth/authpb"
 
 	"github.com/JiagnNan/apd_New/api-gateway/internal/svc"
 	"github.com/JiagnNan/apd_New/api-gateway/internal/types"
@@ -27,7 +28,19 @@ func NewNumberLoginLogic(ctx context.Context, svcCtx *svc.ServiceContext) *Numbe
 }
 
 func (l *NumberLoginLogic) NumberLogin(req *types.NumberLoginReq) (resp *types.TokenResp, err error) {
-	// todo: add your logic here and delete this line
-
-	return
+	t, err := l.svcCtx.Auth.NumberLogin(l.ctx, &authpb.NumberLoginReq{
+		Number: req.Number,
+		Code:   req.Code,
+	})
+	if err != nil {
+		return nil, err
+	}
+	res := &types.TokenResp{
+		AccessToken:          t.AccessToken,
+		RefreshToken:         t.RefreshToken,
+		AccessTokenExpireAt:  t.AccessTokenExpireAt,
+		RefreshTokenExpireAt: t.RefreshTokenExpireAt,
+		Jti:                  t.Jti,
+	}
+	return res, nil
 }

@@ -9,7 +9,10 @@ import (
 	"golang.org/x/net/context"
 	"io/ioutil"
 	"net/http"
+	"os"
 )
+
+var brevoKey = os.Getenv("BreveKey")
 
 func (s *SmsSvc) SendEmail(ctx context.Context, toEmail, code string) error {
 	var subject, content string
@@ -56,9 +59,10 @@ func (s *SmsSvc) SendEmail(ctx context.Context, toEmail, code string) error {
 }
 func (s *SmsSvc) sendEmail(ctx context.Context, toEmail, subject, content string) error {
 	cfg := sendinblue.NewConfiguration()
-	cfg.AddDefaultHeader("api-key", "YOUR_API_KEY")
+	log.Infox(ctx, "Brevo的值 : %s", brevoKey)
+	cfg.AddDefaultHeader("api-key", brevoKey)
 	//Configure API key authorization: partner-key
-	cfg.AddDefaultHeader("partner-key", "YOUR_API_KEY")
+	cfg.AddDefaultHeader("partner-key", brevoKey)
 	sib := sendinblue.NewAPIClient(cfg)
 	mailContent := sendinblue.SendSmtpEmail{
 		Sender: &sendinblue.SendSmtpEmailSender{

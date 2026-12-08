@@ -10,5 +10,5 @@ import (
 
 type Config struct {
 	rest.RestConf
-	IMAuthRPC *zrpc.RpcClientConf `json:",optional"`
+	AuthRPC *zrpc.RpcClientConf `json:",optional"`
 }

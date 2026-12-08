@@ -8,6 +8,7 @@ import (
 	utils "github.com/JiagnNan/apd_New/commonlib/utils/phone"
 	"github.com/JiagnNan/apd_New/server/dao/auth"
 	model "github.com/JiagnNan/apd_New/server/model/auth"
+	"github.com/JiagnNan/apd_New/server/service/phone"
 	"golang.org/x/net/context"
 	"time"
 )
@@ -15,6 +16,7 @@ import (
 type AuthSvc struct {
 	userDao    AuthCodeRepository
 	sessionDao *auth.SessionDao
+	phoneSvc   phone.PhoneSvc
 	jManager   *jwt.Manager
 }
 
@@ -28,6 +30,7 @@ func (s *AuthSvc) CheckPhoneCode(ctx context.Context, phoneNumber, phoneCode str
 	if err != nil {
 		return nil, err
 	}
+
 	code, err := s.GetAuthCode(ctx, number, codeType)
 	if err != nil {
 		log.Warnx(ctx, "GetAuthCode err:%v", err)
@@ -69,7 +72,7 @@ func (s *AuthSvc) ConsumeAuthCode(ctx context.Context, code *model.AuthCode) err
 	return errorx.ERR_PHONE_CODE_INVALID
 }
 
-func (s *AuthSvc) Login(ctx context.Context, userId int64, actionType model.ActionType, loginType model.LoginType, countryCode string) error {
+func (s *AuthSvc) Login(ctx context.Context, userId int64, actionType phone.ActionType, loginType model.LoginType, countryCode string) error {
 	var v *model.AuthLogin
 
 	md := mdata.FromContext(ctx)
@@ -87,7 +90,7 @@ func (s *AuthSvc) Login(ctx context.Context, userId int64, actionType model.Acti
 		Platform:      md.Platform,
 		Language:      "en",
 		LoginType:     uint8(loginType),
-		ActionType:    uint8(actionType),
+		ActionType:    actionType,
 		ActionTime:    time.Now().Unix(),
 		CountryCode:   countryCode,
 		Deleted:       0,

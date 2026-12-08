@@ -5,6 +5,7 @@ package auth
 
 import (
 	"context"
+	"github.com/JiagnNan/apd_New/server/rpc/auth/authpb"
 
 	"github.com/JiagnNan/apd_New/api-gateway/internal/svc"
 	"github.com/JiagnNan/apd_New/api-gateway/internal/types"
@@ -28,6 +29,17 @@ func NewRegisterLogic(ctx context.Context, svcCtx *svc.ServiceContext) *Register
 
 func (l *RegisterLogic) Register(req *types.RegisterReq) (resp *types.TokenResp, err error) {
 	// todo: add your logic here and delete this line
+	t, err := l.svcCtx.Auth.Register(l.ctx, &authpb.RegisterReq{})
+	if err != nil {
+		return nil, err
+	}
+	res := &types.TokenResp{
+		AccessToken:          t.AccessToken,
+		RefreshToken:         t.RefreshToken,
+		AccessTokenExpireAt:  t.AccessTokenExpireAt,
+		RefreshTokenExpireAt: t.RefreshTokenExpireAt,
+		Jti:                  t.Jti,
+	}
 
-	return
+	return res, nil
 }

@@ -1,25 +1,27 @@
 syntax = "v1"
 
+// NumberLoginReq 验证码登录。必须携带 X-Platform 请求头（web/android/ios），否则返回 900001。
 type NumberLoginReq{
-    Number string `json:"number"`
-    Code    string     `json:"code"`
+    Number string `json:"number"` // 手机号（建议带国家码）或邮箱地址
+    Code   string `json:"code"`   // 短信或邮箱验证码
 }
+// RegisterReq 注册。先调用 sendCode 取码，再提交；必须携带 X-Platform 请求头。
 type RegisterReq {
-    Number string `json:"number"`
-    Code    string     `json:"code"`
+    Number string `json:"number"` // 手机号（建议带国家码）或邮箱地址
+    Code   string `json:"code"`   // 短信或邮箱验证码
 }
-//"验证码发送场景:1-登录,2-注册"
+// SendCodeReq 发送验证码。手机号与邮箱共用 number 字段。
 type SendCodeReq {
-    Number string `json:"number"`
-    CodeType    string    `json:"codeType"`
+    Number   string `json:"number"`   // 手机号（建议带国家码）或邮箱地址
+    CodeType string `json:"codeType"` // 使用场景，字符串形式的数字："1"=登录，"2"=注册；传 JSON 数字 1 会在参数解析阶段返回 400
 }
 // SendCodeResp 表示验证码发送结果。
 type SendCodeResp {
-    PhoneCode string `json:"phoneCode"` // 验证码，开发或应用内验证码场景返回
+    PhoneCode string `json:"phoneCode"` // 验证码明文；当前实现始终返回，生产环境应关闭
     SentType  string `json:"sentType"`  // 本次发送类型：sms/email/app
-    CodeType    string    `json:"codeType"`//发送场景
-    NextType  string `json:"nextType"`  // 下次建议发送类型
-    Timeout   int64  `json:"timeout"`   // 再次发送等待时间，单位秒
+    CodeType  string `json:"codeType"`  // 原样回传请求中的场景值
+    NextType  string `json:"nextType"`  // 下次建议发送类型：sms/email/app
+    TimeOut   int64  `json:"timeOut"`   // 再次发送等待时间，单位秒；注意 JSON 字段名为 timeOut（大写 O）
     ExpiresAt int64  `json:"expiresAt"` // 验证码过期时间，Unix 秒
 }
 
@@ -32,12 +34,13 @@ type TokenResp {
     Jti                  string `json:"jti"`                  // Token 唯一标识，用于退出登录和黑名单
 }
 
+// ImUserSigResp 腾讯 IM 登录凭证。请求需携带 Authorization: Bearer <accessToken>。
 type ImUserSigResp {
-    ImEnabled bool `json:"imEnabled"`
+    ImEnabled bool `json:"imEnabled"` // IM 是否启用；当前网关恒返回 true
     ImSdkAppId int64 `json:"imSdkAppId"`
     ImUserId string `json:"imUserId"`
     ImUserSig string `json:"imUserSig"`
-    ImUserSigExpireAt int64 `json:"imUserSigExpireAt"`
+    ImUserSigExpireAt int64 `json:"imUserSigExpireAt"` // 凭证过期时间，Unix 秒
 }
 
 @server (

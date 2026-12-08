@@ -20,7 +20,7 @@ const (
 	DeviceMaxEmailLimit BaseConfigCode = "DeviceMaxEmailLimit" //相同设备每日发送邮件数量
 )
 
-func Init(args ...string) error {
+func Init(args ...[]byte) error {
 	err := initBaseConfig()
 	if err != nil {
 		return err

@@ -26,7 +26,7 @@ func (l *RefreshImUserSigLogic) RefreshImUserSig(authorization string) (*types.I
 	if len(parts) != 2 || !strings.EqualFold(parts[0], "Bearer") {
 		return nil, status.Error(codes.Unauthenticated, "access token required")
 	}
-	if l.svcCtx.IMAuth == nil {
+	if l.svcCtx.Auth == nil {
 		return nil, status.Error(codes.Unavailable, "IM is unavailable")
 	}
 	out, _ := metadata.FromOutgoingContext(l.ctx)
@@ -35,7 +35,7 @@ func (l *RefreshImUserSigLogic) RefreshImUserSig(authorization string) (*types.I
 	}
 	out.Set("authorization", "Bearer "+parts[1])
 	ctx := metadata.NewOutgoingContext(l.ctx, out)
-	resp, err := l.svcCtx.IMAuth.RefreshImUserSig(ctx, &authpb.ImUserSigReq{})
+	resp, err := l.svcCtx.Auth.RefreshImUserSig(ctx, &authpb.ImUserSigReq{})
 	if err != nil {
 		return nil, err
 	}
