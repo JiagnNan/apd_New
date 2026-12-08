@@ -2,8 +2,8 @@ package config
 
 import (
 	"encoding/json"
-	"github.com/JiagnNan/apd_New/commonlib/dbx"
 	"golang.org/x/net/context"
+	"gorm.io/gorm"
 )
 
 var baseConfig map[string]*baseConfigValue
@@ -20,21 +20,21 @@ const (
 	DeviceMaxEmailLimit BaseConfigCode = "DeviceMaxEmailLimit" //相同设备每日发送邮件数量
 )
 
-func Init(args ...[]byte) error {
-	err := initBaseConfig()
+func Init(db *gorm.DB) error {
+	err := initBaseConfig(db)
 	if err != nil {
 		return err
 	}
 	go func() {
-		initBaseConfig()
+		initBaseConfig(db)
 	}()
 	return nil
 }
 
-func initBaseConfig() error {
+func initBaseConfig(db *gorm.DB) error {
 	var configs []*ConfigBaseDao
 	nodeConfigs := map[string]*baseConfigValue{}
-	err := dbx.With(context.TODO()).Find(&configs).Error
+	err := db.WithContext(context.TODO()).Find(&configs).Error
 	if err != nil {
 		return err
 	}
@@ -93,7 +93,7 @@ type ConfigBaseDao struct {
 	ID    int64  `gorm:"column:id;autoIncrement;primaryKey;"`
 	Name  string `gorm:"column:name;"`
 	Code  string `gorm:"column:code;"`
-	Value string `gorm:"column:value;"`
+	Value string `gorm:"column:val;"`
 }
 
 func (ConfigBaseDao) TableName() string {

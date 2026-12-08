@@ -23,7 +23,7 @@ RedisConf:
     Host: 127.0.0.1:6381
     Type: node
     Pass: ""
-    DB: 0
+    DB: 1
     PoolSize: 20
     MinIdleConns: 5
 

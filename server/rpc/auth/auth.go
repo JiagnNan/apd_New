@@ -10,7 +10,6 @@ import (
 	"github.com/JiagnNan/apd_New/server/rpc/auth/internal/config"
 	"github.com/JiagnNan/apd_New/server/rpc/auth/internal/server"
 	"github.com/JiagnNan/apd_New/server/rpc/auth/internal/svc"
-	"os"
 	"time"
 
 	"github.com/zeromicro/go-zero/core/conf"
@@ -28,17 +27,14 @@ var configFile = flag.String("f", "etc/auth.yaml", "the config file")
 func main() {
 	flag.Parse()
 
-	fileData, err := os.ReadFile("tbiz.yaml")
+	//fileData, err := os.ReadFile("./etc/auth.yaml")
 
-	if err != nil {
-		panic(err)
-	}
 	var c config.Config
 	conf.MustLoad(*configFile, &c)
 	ctx := svc.NewServiceContext(c)
 
 	bootCtx, cancel := context.WithTimeout(context.Background(), userCodeRefillTimeout)
-	err = ctx.BaseSvc.SupplementUserCodes(bootCtx)
+	err := ctx.BaseSvc.SupplementUserCodes(bootCtx)
 	cancel()
 	if err != nil {
 		logx.Errorf("启动补号失败: %v", err)
@@ -58,8 +54,10 @@ func main() {
 	defer stopRefill()
 	go runUserCodeRefill(refillCtx, ctx)
 
-	err = baseConfig.Init(fileData)
+	err = baseConfig.Init(ctx.DB)
+
 	if err != nil {
+		logx.Errorf("加载基础配置失败: %v", err)
 		return
 	}
 

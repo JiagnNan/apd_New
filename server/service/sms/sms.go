@@ -61,6 +61,9 @@ func (s *SmsSvc) getRedisCount(ctx context.Context, key string) (int64, error) {
 func (s *SmsSvc) CheckIpBlacklist(ctx context.Context, ip string) (bool, error) {
 	key := "sms:ip:blacklist"
 	_, err := s.redisClient.HGet(ctx, key, ip)
+	if redisx.IsNil(err) {
+		return false, nil
+	}
 	if err != nil {
 		return false, err
 	}

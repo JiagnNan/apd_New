@@ -29,7 +29,10 @@ func NewRegisterLogic(ctx context.Context, svcCtx *svc.ServiceContext) *Register
 
 func (l *RegisterLogic) Register(req *types.RegisterReq) (resp *types.TokenResp, err error) {
 	// todo: add your logic here and delete this line
-	t, err := l.svcCtx.Auth.Register(l.ctx, &authpb.RegisterReq{})
+	t, err := l.svcCtx.Auth.Register(l.ctx, &authpb.RegisterReq{
+		Number: req.Number,
+		Code:   req.Code,
+	})
 	if err != nil {
 		return nil, err
 	}

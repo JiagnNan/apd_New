@@ -7,6 +7,7 @@ import (
 	"flag"
 	"fmt"
 	"github.com/JiagnNan/apd_New/commonlib/errorx"
+	"github.com/JiagnNan/apd_New/commonlib/middleware"
 	"github.com/JiagnNan/apd_New/commonlib/response"
 	"github.com/zeromicro/go-zero/rest/httpx"
 	"golang.org/x/net/context"
@@ -39,7 +40,7 @@ func main() {
 
 	server := rest.MustNewServer(c.RestConf)
 
-	server.Use(middleware.Mdata(c.Auth.AccessSecret, c.CountryRouting))
+	server.Use(middleware.Mdata())
 
 	defer server.Stop()
 
