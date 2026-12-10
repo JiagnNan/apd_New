@@ -40,7 +40,7 @@ func main() {
 
 	server := rest.MustNewServer(c.RestConf)
 
-	server.Use(middleware.Mdata())
+	server.Use(middleware.Mdata(c.AuthKey.AccessSecret))
 
 	defer server.Stop()
 

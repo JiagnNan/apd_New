@@ -11,4 +11,12 @@ import (
 type Config struct {
 	rest.RestConf
 	AuthRPC *zrpc.RpcClientConf `json:",optional"`
+	AuthKey AuthKeyConf
+}
+
+type AuthKeyConf struct {
+	AccessSecret  string `json:",optional"`
+	AccessExpire  int64
+	RefreshSecret string `json:",optional"`
+	RefreshExpire int64
 }

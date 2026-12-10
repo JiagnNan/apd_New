@@ -7,3 +7,9 @@ AuthRPC:
    Endpoints:
      - 127.0.0.1:8080
    Timeout: 4000
+
+AuthKey:
+  AccessSecret: "apd-access-0a7f3c9e5b1d8426f0c3a9e7b5d2146c"
+  AccessExpire: 3600
+  RefreshSecret: "apd-refresh-9e2b6d148c0f7a35e8b1c4d7092fa6b3"
+  RefreshExpire: 7200

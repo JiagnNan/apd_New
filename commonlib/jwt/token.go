@@ -154,3 +154,20 @@ func TokenHash(raw string) string {
 	sum := sha256.Sum256([]byte(raw))
 	return hex.EncodeToString(sum[:])
 }
+
+// 解析并校验 JWT 签名，失败时返回标准 JWT 错误。
+func ParseToken(tokenStr, secret string) (*Claims, error) {
+	token, err := jwtlib.ParseWithClaims(tokenStr, &Claims{}, func(token *jwtlib.Token) (interface{}, error) {
+		return []byte(secret), nil
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	claims, ok := token.Claims.(*Claims)
+	if !ok || !token.Valid {
+		return nil, jwtlib.ErrSignatureInvalid
+	}
+
+	return claims, nil
+}
