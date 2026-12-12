@@ -2,6 +2,7 @@ package config
 
 import (
 	"encoding/json"
+	"github.com/JiagnNan/apd_New/commonlib/pkg/log"
 	"golang.org/x/net/context"
 	"gorm.io/gorm"
 )
@@ -68,7 +69,12 @@ func (c *baseConfigValue) ValToString() string {
 	return c.Val.(string)
 }
 func (c *baseConfigValue) ValToInt32() int32 {
-	return c.Val.(int32)
+	log.Infof("值：%v，类型：%T", c.Val, c.Val)
+	n, ok := c.Val.(float64)
+	if !ok {
+		return 0
+	}
+	return int32(n)
 }
 func (c *baseConfigValue) ValToBool() bool {
 	if c.Kind == "1" {

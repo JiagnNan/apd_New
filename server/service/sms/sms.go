@@ -52,10 +52,12 @@ func (s *SmsSvc) getRedisCount(ctx context.Context, key string) (int64, error) {
 	get, err := s.redisClient.Get(ctx, key)
 	count, _ := convert.ParseInt64(get)
 	if redisx.IsNil(err) {
-		s.redisClient.Set(ctx, key, 1, 0).Error()
+		err = s.redisClient.Set(ctx, key, count, 0)
+		if err != nil {
+			return 0, err
+		}
 	}
-	s.redisClient.Incr(ctx, key)
-	return count, err
+	return s.redisClient.Incr(ctx, key)
 }
 
 func (s *SmsSvc) CheckIpBlacklist(ctx context.Context, ip string) (bool, error) {
@@ -99,8 +101,16 @@ func (s *SmsSvc) SendSMS(ctx context.Context, phone, code string) (err error) {
 	}
 	go func(ctx context.Context) {
 		if strings.Contains(phone, "@") { //邮箱
-			err = s.SendEmail(ctx, phone, code)
+			err := s.SendEmail(ctx, phone, code)
+			if err != nil {
+				log.Errorx(ctx, "SendEmail err : %s", err)
+				return
+			}
 			err = s.setCode(ctx, phone, code)
+			if err != nil {
+				log.Errorx(ctx, "setCode err : %s", err)
+				return
+			}
 		} else {
 			if strings.HasPrefix(phone, "86") { //大陆
 				//err = SendSMSBao(ctx, phone, code)
@@ -177,12 +187,12 @@ func (s *SmsSvc) checkSendEmail(ctx context.Context, phone string) (err error) {
 		if err != nil {
 			return err
 		}
-		if int32(count) > MaxEmailLimit {
+		if int32(count) > IpMaxEmailLimit {
 			return errorx.ERR_SENDCODE_OVERRUN
 		}
 	}
 	if DeviceMaxEmailLimit > 0 {
-		count, err := s.GetEmailDeviceCount(ctx, md.ClientIp)
+		count, err := s.GetEmailDeviceCount(ctx, md.DeviceId)
 		if err != nil {
 			return err
 		}

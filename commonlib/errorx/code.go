@@ -70,6 +70,7 @@ var (
 	ERR_INERT_REGISTER_INFO       = NewRpcError(http.StatusBadRequest, 100070, "保存注册信息失败")
 	ERR_SENDCODE_OVERRUN          = NewRpcError(http.StatusBadRequest, 100080, "验证码发送次数超出限制")
 	ERR_SMS_ERROR_TO_EMAIL        = NewRpcError(http.StatusBadRequest, 100081, "短信发送失败，请改用邮箱验证")
+	ERR_RAND_PHONE_CODE_INVALID   = NewRpcError(http.StatusBadRequest, 100082, "验证码生成失败")
 )
 
 // 联系人错误使用 200xxx 码段。

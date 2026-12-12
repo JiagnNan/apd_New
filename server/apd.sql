@@ -39,9 +39,11 @@ create table register_info(
 
 create table auth_code(
     id bigint primary key auto_increment comment '自增id',
+    user_id BIGINT NOT NULL COMMENT '用户ID',
     number varchar(255) NOT NULL comment '手机号/邮箱',
     code varchar(5) NOT NULL default '' comment '验证码',
     code_type tinyint unsigned not null default 0 comment '验证码发送场景:1-登录,2-注册,3,4,5,6,7',
+    send_type tinyint unsigned not null default 0 comment '发送类型，',
     send_time BIGINT not null default 0 comment '发送时间',
     expires_time BIGINT NOT NULL DEFAULT 0 COMMENT '过期时间',
     deleted tinyint unsigned not null default 0 comment '是否删除:0-未删除,1-已删除',
@@ -50,6 +52,10 @@ create table auth_code(
     UNIQUE KEY `udx_number_type` (`number`, `code_type`),
     key `idx_number` (`number`,deleted,expires_time)
 )default char set = `utf8mb4` comment '验证码';
+
+ALTER TABLE `auth_code`
+    ADD COLUMN `user_id` BIGINT NOT NULL DEFAULT 0 COMMENT '用户ID，0表示未注册',
+    ADD COLUMN `send_type` TINYINT UNSIGNED NOT NULL DEFAULT 0 COMMENT '发送类型';
 
 CREATE TABLE `auth_login` (
     id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '自增ID',

@@ -3,6 +3,7 @@ package logic
 import (
 	"context"
 	"errors"
+	"github.com/JiagnNan/apd_New/commonlib/dbx"
 	"github.com/JiagnNan/apd_New/commonlib/errorx"
 	"github.com/JiagnNan/apd_New/commonlib/mdata"
 	"github.com/JiagnNan/apd_New/commonlib/pkg/log"
@@ -10,6 +11,7 @@ import (
 	utils "github.com/JiagnNan/apd_New/commonlib/utils/phone"
 	model "github.com/JiagnNan/apd_New/server/model/auth"
 	"github.com/JiagnNan/apd_New/server/service/phone"
+	"strconv"
 	"strings"
 	"time"
 
@@ -38,6 +40,7 @@ func (l *SendCodeLogic) SendCode(in *authpb.SendCodeReq) (*authpb.SendCodeResp, 
 	var err error
 	var country *utils.Country
 	var codeType model.CodeType
+	var code *model.AuthCode
 
 	if strings.Contains(in.Number, "@") {
 		phoneNumber = in.Number
@@ -70,8 +73,12 @@ func (l *SendCodeLogic) SendCode(in *authpb.SendCodeReq) (*authpb.SendCodeResp, 
 			return nil, errorx.ERR_SMS_ERROR_TO_EMAIL
 		}
 	}
+
 	codeType = model.CodeType(convert.ParseUint8(in.CodeType))
-	code, _ := l.svcCtx.AuthSvc.GetAuthCode(l.ctx, phoneNumber, codeType)
+
+	if !codeType.Valid() {
+		return nil, errorx.ERR_BAD_REQUEST
+	}
 
 	//判断在线状态
 	var sentType phone.ActionType
@@ -81,17 +88,39 @@ func (l *SendCodeLogic) SendCode(in *authpb.SendCodeReq) (*authpb.SendCodeResp, 
 		sentType = phone.ActionTypeSMS
 	}
 
-	if code != nil && code.ExpiresTime-time.Now().Unix() < 30 && code.Deleted == 1 {
-		res := &authpb.SendCodeResp{
-			PhoneCode: code.Code,
-			SentType:  string(sentType),
-			CodeType:  string(codeType),
-			NextType:  string(codeType),
-			TimeOut:   60,
-		}
-		return res, nil
-	}
 	phoneCode, err := phone.RandPhoneCode(phoneNumber)
+	if err != nil {
+		return nil, errorx.ERR_RAND_PHONE_CODE_INVALID
+	}
+
+	code, err = l.svcCtx.AuthSvc.GetAuthCode(l.ctx, phoneNumber, codeType)
+
+	if err != nil {
+		if !dbx.IsNotFound(err) {
+			log.Errorx(l.ctx, "GetAuthCode 失败，详细错误: %s", err)
+			return nil, errorx.ERR_BAD_REQUEST
+		}
+		code = &model.AuthCode{
+			UserID:      userId,
+			Number:      phoneNumber,
+			Code:        phoneCode,
+			CodeType:    uint8(codeType),
+			SendType:    uint8(sentType),
+			ExpiresTime: time.Now().Unix() + 60*5,
+			Deleted:     0,
+		}
+	} else if code != nil {
+		if code.ExpiresTime-time.Now().Unix() > 30 && code.Deleted == 0 {
+			res := &authpb.SendCodeResp{
+				PhoneCode: code.Code,
+				SentType:  strconv.Itoa(int(sentType)),
+				CodeType:  strconv.Itoa(int(codeType)),
+				NextType:  string(codeType),
+				TimeOut:   60,
+			}
+			return res, nil
+		}
+	}
 
 	//创建新的code
 	code = &model.AuthCode{
@@ -101,7 +130,7 @@ func (l *SendCodeLogic) SendCode(in *authpb.SendCodeReq) (*authpb.SendCodeResp, 
 		Code:        phoneCode,
 		CodeType:    code.CodeType,
 		SendType:    code.SendType,
-		ExpiresTime: time.Now().Unix() + 60*5,
+		ExpiresTime: time.Now().Unix() + 60,
 		Deleted:     0,
 	}
 	err = l.svcCtx.AuthSvc.SaveAuthCode(l.ctx, code)
@@ -121,6 +150,7 @@ func (l *SendCodeLogic) SendCode(in *authpb.SendCodeReq) (*authpb.SendCodeResp, 
 					return nil, err
 				}
 			} else {
+				log.Errorx(l.ctx, "SendSMS发送失败：%v", err)
 				return nil, errorx.ERR_SMS_ERROR_TO_EMAIL
 			}
 			return nil, err

@@ -45,7 +45,7 @@ func (s *SmsSvc) SendEmail(ctx context.Context, toEmail, code string) error {
 	  <br />
 	  <br />
 	  If you did not request this action, please ignore this message.
-	  <br />
+	  <br /> 
 	  <br />
       <br />
       QY Team
@@ -59,14 +59,13 @@ func (s *SmsSvc) SendEmail(ctx context.Context, toEmail, code string) error {
 }
 func (s *SmsSvc) sendEmail(ctx context.Context, toEmail, subject, content string) error {
 	cfg := sendinblue.NewConfiguration()
-	log.Infox(ctx, "Brevo的值 : %s", brevoKey)
 	cfg.AddDefaultHeader("api-key", brevoKey)
 	//Configure API key authorization: partner-key
 	cfg.AddDefaultHeader("partner-key", brevoKey)
 	sib := sendinblue.NewAPIClient(cfg)
 	mailContent := sendinblue.SendSmtpEmail{
 		Sender: &sendinblue.SendSmtpEmailSender{
-			Email: toEmail,
+			Email: "auth@cqycxsl.cn",
 			Name:  "QY",
 		},
 	}
@@ -81,20 +80,23 @@ func (s *SmsSvc) sendEmail(ctx context.Context, toEmail, subject, content string
 
 	//Unblock or resubscribe a transactional contact
 	sib.TransactionalEmailsApi.SmtpBlockedContactsEmailDelete(ctx, toEmail)
-	_, res, err := sib.TransactionalEmailsApi.SendTransacEmail(ctx, mailContent)
+
+	createSmtpEmail, res, err := sib.TransactionalEmailsApi.SendTransacEmail(ctx, mailContent)
+	log.Infox(ctx, "SendTransacEmail返回messageId: %+v", createSmtpEmail)
 	if err != nil {
 		log.Errorx(ctx, "发送邮箱验证码失败err: %v", err)
 		return err
 	}
 	if res.StatusCode != http.StatusOK && res.StatusCode != http.StatusCreated {
 		body := res.Body
-		body.Close()
+
 		var errMsg = fmt.Sprintf("发送邮件失败:%s - %v %v ", toEmail, res.StatusCode, res.Status)
 		//读取数值，直到读取到错误或文件末尾
 		payload, _ := ioutil.ReadAll(body)
 		if payload != nil {
 			errMsg += string(payload)
 		}
+		body.Close()
 		log.Errorf(errMsg)
 		return fmt.Errorf(errMsg)
 	} else {
