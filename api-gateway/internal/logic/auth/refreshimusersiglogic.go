@@ -17,10 +17,12 @@ type RefreshImUserSigLogic struct {
 	svcCtx *svc.ServiceContext
 }
 
+// NewRefreshImUserSigLogic 为当前请求创建 IM 凭证刷新逻辑。
 func NewRefreshImUserSigLogic(ctx context.Context, svcCtx *svc.ServiceContext) *RefreshImUserSigLogic {
 	return &RefreshImUserSigLogic{ctx: ctx, svcCtx: svcCtx}
 }
 
+// RefreshImUserSig 将访问令牌转交认证服务，获取新的 IM 登录凭证。
 func (l *RefreshImUserSigLogic) RefreshImUserSig(authorization string) (*types.ImUserSigResp, error) {
 	parts := strings.Fields(authorization)
 	if len(parts) != 2 || !strings.EqualFold(parts[0], "Bearer") {

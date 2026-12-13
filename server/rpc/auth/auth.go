@@ -24,6 +24,7 @@ const userCodeRefillTimeout = 5 * time.Second
 
 var configFile = flag.String("f", "etc/auth.yaml", "the config file")
 
+// main 加载配置，启动认证 RPC 服务和号码池补号任务。
 func main() {
 	flag.Parse()
 
@@ -31,6 +32,8 @@ func main() {
 
 	var c config.Config
 	conf.MustLoad(*configFile, &c)
+	stats := &c.Middlewares.StatConf
+	stats.IgnoreContentMethods = append(stats.IgnoreContentMethods, authpb.Auth_RefreshToken_FullMethodName)
 	ctx := svc.NewServiceContext(c)
 
 	bootCtx, cancel := context.WithTimeout(context.Background(), userCodeRefillTimeout)
@@ -65,6 +68,7 @@ func main() {
 	s.Start()
 }
 
+// runUserCodeRefill 每分钟检查并补充用户号码池，收到取消信号后退出。
 func runUserCodeRefill(ctx context.Context, svcCtx *svc.ServiceContext) {
 	ticker := time.NewTicker(time.Minute)
 	defer ticker.Stop()

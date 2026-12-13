@@ -15,10 +15,12 @@ import (
 
 type roundTripFunc func(*http.Request) (*http.Response, error)
 
+// RoundTrip 用测试函数模拟一次 HTTP 请求。
 func (f roundTripFunc) RoundTrip(r *http.Request) (*http.Response, error) {
 	return f(r)
 }
 
+// TestAccountSyncAndUserSigUseSameUserAndSeparateCredentials 验证账号同步和签发 UserSig 使用相同用户 ID 和各自的凭证。
 func TestAccountSyncAndUserSigUseSameUserAndSeparateCredentials(t *testing.T) {
 	svc, err := New(Config{Enabled: true, SDKAppID: 123, AdminUser: "administrator", Region: "sg"}, "test-only-secret")
 	if err != nil {
@@ -82,6 +84,7 @@ func TestAccountSyncAndUserSigUseSameUserAndSeparateCredentials(t *testing.T) {
 	}
 }
 
+// TestIssueUserSigSucceedsAfterAccountImportFails 验证账号导入失败后仍可签发 UserSig。
 func TestIssueUserSigSucceedsAfterAccountImportFails(t *testing.T) {
 	svc, err := New(Config{Enabled: true, SDKAppID: 123, AdminUser: "administrator"}, "test-only-secret")
 	if err != nil {
@@ -101,6 +104,7 @@ func TestIssueUserSigSucceedsAfterAccountImportFails(t *testing.T) {
 	}
 }
 
+// TestIssueUserSigRejectsInvalidAndAdministratorIDs 验证签发 UserSig 时会拒绝无效 ID 和管理员账号。
 func TestIssueUserSigRejectsInvalidAndAdministratorIDs(t *testing.T) {
 	svc, err := New(Config{Enabled: true, SDKAppID: 123, AdminUser: "42"}, "test-only-secret")
 	if err != nil {
@@ -113,6 +117,7 @@ func TestIssueUserSigRejectsInvalidAndAdministratorIDs(t *testing.T) {
 	}
 }
 
+// TestAccountSyncDoesNotBlockLoginOrInheritRequestCancellation 验证后台同步不会阻塞登录，也不会随登录请求一起取消。
 func TestAccountSyncDoesNotBlockLoginOrInheritRequestCancellation(t *testing.T) {
 	svc, err := New(Config{Enabled: true, SDKAppID: 123, AdminUser: "administrator"}, "test-only-secret")
 	if err != nil {

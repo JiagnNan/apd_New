@@ -8,6 +8,7 @@ import (
 // ErrPhoneNumberInvalid 表示手机号格式或国家码无法识别。
 var ErrPhoneNumberInvalid = errors.New("phone number invalid")
 
+// ParsePhone 识别国际区号，校验号码长度并去掉本地号码的前导零。
 func ParsePhone(phoneNumber string) (*Country, string, error) {
 	phoneNumber = Normalize(phoneNumber)
 	if !IsAllDigits(phoneNumber) {
@@ -41,6 +42,7 @@ func ParsePhone(phoneNumber string) (*Country, string, error) {
 	return c, noZeroNumber, nil
 }
 
+// IsAllDigits 判断字符串是否非空且仅包含数字 0 到 9。
 func IsAllDigits(s string) bool {
 	if s == "" {
 		return false
@@ -53,6 +55,7 @@ func IsAllDigits(s string) bool {
 	return true
 }
 
+// IsAppleOrGoogle 判断手机号或邮箱是否属于苹果或谷歌审核账号。
 func IsAppleOrGoogle(phoneNumber string) bool {
 	switch phoneNumber {
 	case "8619920248888": //谷歌审核账号
@@ -73,6 +76,7 @@ func IsAppleOrGoogle(phoneNumber string) bool {
 	return false
 }
 
+// DoNotSendSMS 判断手机号是否命中跳过短信发送的规则。
 func DoNotSendSMS(phoneNumber string) bool {
 	if strings.Contains(phoneNumber, "@") {
 		return false

@@ -19,6 +19,7 @@ type NumberLoginLogic struct {
 	logx.Logger
 }
 
+// NewNumberLoginLogic 为本次登录绑定请求上下文和认证服务依赖。
 func NewNumberLoginLogic(ctx context.Context, svcCtx *svc.ServiceContext) *NumberLoginLogic {
 	return &NumberLoginLogic{
 		ctx:    ctx,
@@ -27,6 +28,7 @@ func NewNumberLoginLogic(ctx context.Context, svcCtx *svc.ServiceContext) *Numbe
 	}
 }
 
+// NumberLogin 核对验证码和账号状态，创建当前平台的登录会话。
 func (l *NumberLoginLogic) NumberLogin(in *authpb.NumberLoginReq) (*authpb.TokenResp, error) {
 	var phoneNumber string
 	var isPhone bool

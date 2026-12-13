@@ -60,6 +60,7 @@ var regionHosts = map[string]string{
 	"sa": "adminapiksa.im.qcloud.com",
 }
 
+// New 根据启用状态和服务区域初始化腾讯 IM 客户端。
 func New(cfg Config, secret string) (*Service, error) {
 	if !cfg.Enabled {
 		return &Service{}, nil
@@ -85,6 +86,7 @@ func New(cfg Config, secret string) (*Service, error) {
 	}, nil
 }
 
+// Enabled 判断腾讯 IM 服务是否已启用。
 func (s *Service) Enabled() bool {
 	return s != nil && s.cfg.Enabled
 }
@@ -198,6 +200,7 @@ func (s *Service) IssueUserSig(ctx context.Context, userID int64) (*LoginInfo, e
 	return &LoginInfo{SDKAppID: s.cfg.SDKAppID, UserID: id, UserSig: sig, ExpiresAt: expiresAt}, nil
 }
 
+// sign 为指定的 IM 账号签发 UserSig，并返回过期时间。
 func (s *Service) sign(id string) (string, int64, error) {
 	now := time.Now().Unix()
 	mac := hmac.New(sha256.New, []byte(s.secret))

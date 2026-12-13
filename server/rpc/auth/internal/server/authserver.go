@@ -39,5 +39,11 @@ func (s *AuthServer) SendCode(ctx context.Context, in *authpb.SendCodeReq) (*aut
 }
 
 func (s *AuthServer) RefreshImUserSig(ctx context.Context, in *authpb.ImUserSigReq) (*authpb.ImUserSigResp, error) {
-	return logic.NewRefreshImUserSigLogic(ctx, s.svcCtx).RefreshImUserSig(in)
+	l := logic.NewRefreshImUserSigLogic(ctx, s.svcCtx)
+	return l.RefreshImUserSig(in)
+}
+
+func (s *AuthServer) RefreshToken(ctx context.Context, in *authpb.RefreshTokenReq) (*authpb.TokenResp, error) {
+	l := logic.NewRefreshTokenLogic(ctx, s.svcCtx)
+	return l.RefreshToken(in)
 }

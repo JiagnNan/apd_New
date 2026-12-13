@@ -8,6 +8,7 @@ import (
 type PhoneSvc struct {
 }
 
+// NewPhoneSvc 创建手机号服务。
 func NewPhoneSvc() *PhoneSvc {
 	return &PhoneSvc{}
 }
@@ -23,6 +24,7 @@ const (
 	ActionTypeAPP
 )
 
+// CheckHasOnlineSession 预留在线会话检查，当前固定返回 false。
 func CheckHasOnlineSession(ctx context.Context, userId int64) bool {
 	return false
 }

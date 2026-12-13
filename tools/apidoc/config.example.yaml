@@ -1,0 +1,64 @@
+# 接口文档工具配置示例。远程地址仅作占位，请替换为实际部署地址。
+project:
+  name: APD
+  version: "1.0.0"
+
+default_environment: local
+environments:
+  local:
+    name: 本地环境
+    base_url: auto
+  test:
+    name: 测试环境
+    base_url: "https://test-api.example.com"
+  pre:
+    name: 预发布环境
+    base_url: "https://pre-api.example.com"
+  prod:
+    name: 生产环境
+    base_url: "https://api.example.com"
+
+groups:
+  /api/v1/auth: 认证管理
+  /api/v1/im: IM 管理
+headers:
+  X-Platform: web
+  X-Device-Model: PC
+  X-System-Version: Windows
+  X-App-Version: "1.0.0"
+  X-System-Lang-Code: zh-CN
+  X-Lang-Code: zh-CN
+  X-Lang-Pack: zh-CN
+required_platform: [NumberLogin, Register]
+bearer_middleware: [AuthMiddleware]
+header_overrides: {}
+auth:
+  NumberLogin: public
+  Register: public
+  SendCode: public
+  # 请求体必须有 refreshToken，无需 Authorization 请求头。
+  RefreshToken: public
+  RefreshImUserSig: bearer
+examples:
+  number: test@example.com
+  code: "01234"
+  codeType: "2"
+  phoneCode: "01234"
+  sentType: "4"
+  nextType: ""
+  timeOut: 60
+  expiresAt: 0
+  accessToken: example_access_token
+  refreshToken: example_refresh_token
+  RefreshTokenReq.refreshToken: "{{refreshToken}}"
+  accessTokenExpireAt: 1800000000
+  refreshTokenExpireAt: 1800003600
+  jti: example_jti
+  imSdkAppId: 100001
+  imUserId: "10001"
+  imUserSig: example_signature
+  imUserSigExpireAt: 1800000000
+enums:
+  SendCodeReq.codeType: ["1", "2"]
+  SendCodeResp.codeType: ["1", "2"]
+  SendCodeResp.sentType: ["4", "5"]

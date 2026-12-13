@@ -1,0 +1,14 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration name="APD Docs" type="GoApplicationRunConfiguration" factoryName="Go Application">
+    <module name="apd" />
+    <working_directory value="$PROJECT_DIR$/tools/apidoc" />
+    <envs>
+      <env name="GOWORK" value="off" />
+    </envs>
+    <parameters value="serve" />
+    <kind value="DIRECTORY" />
+    <directory value="$PROJECT_DIR$/tools/apidoc" />
+    <filePath value="$PROJECT_DIR$/tools/apidoc/main.go" />
+    <method v="2" />
+  </configuration>
+</component>

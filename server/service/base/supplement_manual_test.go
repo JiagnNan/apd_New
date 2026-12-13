@@ -8,6 +8,7 @@ import (
 	"testing"
 )
 
+// TestSupplementManual 连接本地 Redis 和 MySQL，手动为用户号码池补号。
 func TestSupplementManual(t *testing.T) {
 	client, err := redisx.NewRedis(redisx.Config{Addr: "127.0.0.1:16381", DB: 1})
 	if err != nil {

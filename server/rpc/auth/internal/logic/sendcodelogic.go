@@ -27,6 +27,7 @@ type SendCodeLogic struct {
 	logx.Logger
 }
 
+// NewSendCodeLogic 为本次发码绑定请求上下文和认证服务依赖。
 func NewSendCodeLogic(ctx context.Context, svcCtx *svc.ServiceContext) *SendCodeLogic {
 	return &SendCodeLogic{
 		ctx:    ctx,
@@ -35,6 +36,7 @@ func NewSendCodeLogic(ctx context.Context, svcCtx *svc.ServiceContext) *SendCode
 	}
 }
 
+// SendCode 检查发码限制，按账号和用途复用或生成验证码。
 func (l *SendCodeLogic) SendCode(in *authpb.SendCodeReq) (*authpb.SendCodeResp, error) {
 	var phoneNumber string
 	var err error
@@ -106,7 +108,7 @@ func (l *SendCodeLogic) SendCode(in *authpb.SendCodeReq) (*authpb.SendCodeResp, 
 			Code:        phoneCode,
 			CodeType:    uint8(codeType),
 			SendType:    uint8(sentType),
-			ExpiresTime: time.Now().Unix() + 60*5,
+			ExpiresTime: time.Now().Unix() + 60,
 			Deleted:     0,
 		}
 	} else if code != nil {
@@ -115,7 +117,7 @@ func (l *SendCodeLogic) SendCode(in *authpb.SendCodeReq) (*authpb.SendCodeResp, 
 				PhoneCode: code.Code,
 				SentType:  strconv.Itoa(int(sentType)),
 				CodeType:  strconv.Itoa(int(codeType)),
-				NextType:  string(codeType),
+				NextType:  "",
 				TimeOut:   60,
 			}
 			return res, nil
@@ -163,9 +165,9 @@ func (l *SendCodeLogic) SendCode(in *authpb.SendCodeReq) (*authpb.SendCodeResp, 
 
 	return &authpb.SendCodeResp{
 		PhoneCode: code.Code,
-		SentType:  string(sentType),
-		CodeType:  string(codeType),
-		NextType:  string(codeType),
+		SentType:  strconv.Itoa(int(sentType)),
+		CodeType:  strconv.Itoa(int(codeType)),
+		NextType:  "",
 		TimeOut:   60,
 	}, nil
 }

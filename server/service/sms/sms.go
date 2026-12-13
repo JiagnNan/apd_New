@@ -2,11 +2,11 @@ package sms
 
 import (
 	"context"
-	"fmt"
 	"github.com/JiagnNan/apd_New/commonlib/config"
 	"github.com/JiagnNan/apd_New/commonlib/errorx"
 	"github.com/JiagnNan/apd_New/commonlib/mdata"
 	"github.com/JiagnNan/apd_New/commonlib/pkg/log"
+	"github.com/JiagnNan/apd_New/commonlib/rediskey"
 	"github.com/JiagnNan/apd_New/commonlib/redisx"
 	"github.com/JiagnNan/apd_New/commonlib/utils/convert"
 	utils "github.com/JiagnNan/apd_New/commonlib/utils/phone"
@@ -18,36 +18,44 @@ type SmsSvc struct {
 	redisClient *redisx.Client
 }
 
+// NewSmsSvc 创建使用 Redis 统计发码次数的服务。
 func NewSmsSvc(redisClient *redisx.Client) *SmsSvc {
 	return &SmsSvc{
 		redisClient: redisClient,
 	}
 }
+
+// GetSmsIpCount 递增并返回该 IP 今天的短信请求次数。
 func (s *SmsSvc) GetSmsIpCount(ctx context.Context, ip string) (int64, error) {
-	key := fmt.Sprintf("sms:ip:limit:%s:%s", time.Now().Format("2006.01.02"), ip)
+	key := rediskey.SMSIPLimit(time.Now(), ip)
 	return s.getRedisCount(ctx, key)
 }
 
+// GetSmsDeviceCount 递增并返回该设备今天的短信请求次数。
 func (s *SmsSvc) GetSmsDeviceCount(ctx context.Context, deviceId string) (int64, error) {
-	key := fmt.Sprintf("sms:device:limit:%s:%s", time.Now().Format("2006.01.02"), deviceId)
+	key := rediskey.SMSDeviceLimit(time.Now(), deviceId)
 	return s.getRedisCount(ctx, key)
 }
 
+// GetEmailCount 递增并返回今天的邮件请求总数。
 func (s *SmsSvc) GetEmailCount(ctx context.Context) (int64, error) {
-	key := "email:limit:" + time.Now().Format("2006.01.02")
+	key := rediskey.EmailLimit(time.Now())
 	return s.getRedisCount(ctx, key)
 }
 
+// GetEmailIpCount 递增并返回该 IP 今天的邮件请求次数。
 func (s *SmsSvc) GetEmailIpCount(ctx context.Context, ip string) (int64, error) {
-	key := fmt.Sprintf("email:ip:limit:%s:%s", time.Now().Format("2006.01.02"), ip)
+	key := rediskey.EmailIPLimit(time.Now(), ip)
 	return s.getRedisCount(ctx, key)
 }
 
+// GetEmailDeviceCount 递增并返回该设备今天的邮件请求次数。
 func (s *SmsSvc) GetEmailDeviceCount(ctx context.Context, deviceId string) (int64, error) {
-	key := fmt.Sprintf("email:device:limit:%s:%s", time.Now().Format("2006.01.02"), deviceId)
+	key := rediskey.EmailDeviceLimit(time.Now(), deviceId)
 	return s.getRedisCount(ctx, key)
 }
 
+// getRedisCount 按需初始化 Redis 计数器，加一后返回新值。
 func (s *SmsSvc) getRedisCount(ctx context.Context, key string) (int64, error) {
 	get, err := s.redisClient.Get(ctx, key)
 	count, _ := convert.ParseInt64(get)
@@ -60,9 +68,9 @@ func (s *SmsSvc) getRedisCount(ctx context.Context, key string) (int64, error) {
 	return s.redisClient.Incr(ctx, key)
 }
 
+// CheckIpBlacklist 检查 IP 是否在发码黑名单中。
 func (s *SmsSvc) CheckIpBlacklist(ctx context.Context, ip string) (bool, error) {
-	key := "sms:ip:blacklist"
-	_, err := s.redisClient.HGet(ctx, key, ip)
+	_, err := s.redisClient.HGet(ctx, rediskey.IPBlacklist, ip)
 	if redisx.IsNil(err) {
 		return false, nil
 	}
@@ -72,12 +80,12 @@ func (s *SmsSvc) CheckIpBlacklist(ctx context.Context, ip string) (bool, error) 
 	return true, err
 }
 
+// CheckCountryBlacklist 根据地区限制和豁免规则判断是否拦截发码。
 func (s *SmsSvc) CheckCountryBlacklist(ctx context.Context, country, phone string) bool {
 	if country == "299" {
 		return false
 	}
-	key := "sms:country:blacklist"
-	_, err := s.redisClient.HGet(ctx, key, "all")
+	_, err := s.redisClient.HGet(ctx, rediskey.CountryBlacklist, "all")
 	if err != nil {
 		return false
 	}
@@ -91,6 +99,7 @@ func (s *SmsSvc) CheckCountryBlacklist(ctx context.Context, country, phone strin
 	return true
 }
 
+// SendSMS 检查发码限制后，异步发送验证码邮件或缓存手机验证码。
 func (s *SmsSvc) SendSMS(ctx context.Context, phone, code string) (err error) {
 	if utils.DoNotSendSMS(phone) {
 		return
@@ -125,6 +134,8 @@ func (s *SmsSvc) SendSMS(ctx context.Context, phone, code string) (err error) {
 	}(context.WithoutCancel(ctx))
 	return nil
 }
+
+// checkSend 根据接收账号选择短信或邮件的发送限制。
 func (s *SmsSvc) checkSend(ctx context.Context, phone string) (err error) {
 	if strings.Contains(phone, "@") {
 		err = s.checkSendEmail(ctx, phone)
@@ -134,6 +145,7 @@ func (s *SmsSvc) checkSend(ctx context.Context, phone string) (err error) {
 	return err
 }
 
+// checkSendSMS 检查 IP 黑名单以及每个 IP 和设备的每日短信限额。
 func (s *SmsSvc) checkSendSMS(ctx context.Context, phone string) error {
 	md := mdata.FromContext(ctx)
 	IpMaxSmsLimit := config.GetBaseConfig(config.IpMaxSmsLimit).ValToInt32()         //相同IP每日最大发送短信数量
@@ -163,6 +175,7 @@ func (s *SmsSvc) checkSendSMS(ctx context.Context, phone string) error {
 	return nil
 }
 
+// checkSendEmail 检查 IP 黑名单及全局、IP 和设备的每日邮件限额。
 func (s *SmsSvc) checkSendEmail(ctx context.Context, phone string) (err error) {
 	md := mdata.FromContext(ctx)
 	MaxEmailLimit := config.GetBaseConfig(config.MaxEmailLimit).ValToInt32()             //每日最大发送邮件数量

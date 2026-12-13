@@ -14,6 +14,7 @@ type UserSvc struct {
 	BaseSvc *base.BaseSvc
 }
 
+// NewUserSvc 创建用户服务，接入用户存储和号码分配功能。
 func NewUserSvc(userRepository UserRepository, baseSvc *base.BaseSvc) *UserSvc {
 	return &UserSvc{
 		UserDao: userRepository,
@@ -21,6 +22,7 @@ func NewUserSvc(userRepository UserRepository, baseSvc *base.BaseSvc) *UserSvc {
 	}
 }
 
+// GetUserIdByPhoneOrEmail 按手机号或邮箱查询用户，区分账号不存在和数据库异常。
 func (svc *UserSvc) GetUserIdByPhoneOrEmail(ctx context.Context, phoneNumber string) (*model.UserInfo, error) {
 	user, err := svc.UserDao.GetUserIdByPhoneOrEmail(ctx, phoneNumber)
 	if err != nil {
@@ -32,6 +34,8 @@ func (svc *UserSvc) GetUserIdByPhoneOrEmail(ctx context.Context, phoneNumber str
 
 	return user, nil
 }
+
+// CreateUserInfo 分配用户 ID、号码和默认昵称，保存用户及注册信息。
 func (svc *UserSvc) CreateUserInfo(ctx context.Context, phoneNumber, countryCode string, isPhone bool) (*model.UserInfo, error) {
 	//默认初始化字段
 	//随机code,自增id

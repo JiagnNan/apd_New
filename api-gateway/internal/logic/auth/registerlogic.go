@@ -19,6 +19,7 @@ type RegisterLogic struct {
 	svcCtx *svc.ServiceContext
 }
 
+// NewRegisterLogic 为当前请求创建注册逻辑。
 func NewRegisterLogic(ctx context.Context, svcCtx *svc.ServiceContext) *RegisterLogic {
 	return &RegisterLogic{
 		Logger: logx.WithContext(ctx),
@@ -27,6 +28,7 @@ func NewRegisterLogic(ctx context.Context, svcCtx *svc.ServiceContext) *Register
 	}
 }
 
+// Register 将账号和验证码提交给认证服务，返回新用户的登录凭证。
 func (l *RegisterLogic) Register(req *types.RegisterReq) (resp *types.TokenResp, err error) {
 	// todo: add your logic here and delete this line
 	t, err := l.svcCtx.Auth.Register(l.ctx, &authpb.RegisterReq{

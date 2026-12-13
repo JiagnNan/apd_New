@@ -21,6 +21,7 @@ func (d *UserDao) DB(ctx context.Context) *gorm.DB {
 	return d.db.WithContext(ctx)
 }
 
+// GetUserIdByPhoneOrEmail 按手机号或邮箱查询用户信息。
 func (d *UserDao) GetUserIdByPhoneOrEmail(ctx context.Context, phoneNumber string) (*model.UserInfo, error) {
 	var v model.UserInfo
 	query := d.DB(ctx)
@@ -33,10 +34,13 @@ func (d *UserDao) GetUserIdByPhoneOrEmail(ctx context.Context, phoneNumber strin
 
 	return &v, err
 }
+
+// CreateUserInfo 向用户表写入一条新记录。
 func (d *UserDao) CreateUserInfo(ctx context.Context, v *model.UserInfo) error {
 	return d.DB(ctx).Create(&v).Error
 }
 
+// UpdateUserNickName 按用户 ID 修改昵称。
 func (d *UserDao) UpdateUserNickName(ctx context.Context, userId int64, nickname string) error {
 	return d.DB(ctx).
 		Table("user_info").
@@ -44,10 +48,12 @@ func (d *UserDao) UpdateUserNickName(ctx context.Context, userId int64, nickname
 		Update("nickname", nickname).Error
 }
 
+// InsertRegisterInfo 保存注册时使用的手机号或邮箱。
 func (d *UserDao) InsertRegisterInfo(ctx context.Context, v *model.RegisterInfo) error {
 	return d.DB(ctx).Create(&v).Error
 }
 
+// CreateRegistration 在同一事务中写入用户信息和注册记录。
 func (d *UserDao) CreateRegistration(ctx context.Context, userInfo *model.UserInfo, registerInfo *model.RegisterInfo) error {
 	return d.DB(ctx).Transaction(func(tx *gorm.DB) error {
 		txDao := NewUserDao(tx)
@@ -59,6 +65,8 @@ func (d *UserDao) CreateRegistration(ctx context.Context, userInfo *model.UserIn
 		return txDao.InsertRegisterInfo(ctx, registerInfo)
 	})
 }
+
+// GetMaxUserCode 查询已分配的最大用户号码，用户表为空时返回 0。
 func (d *UserDao) GetMaxUserCode(ctx context.Context) (int64, error) {
 	var maxUserCode int64
 	err := d.DB(ctx).Table("user_info").Select("COALESCE(MAX(code),0)").Row().Scan(&maxUserCode)

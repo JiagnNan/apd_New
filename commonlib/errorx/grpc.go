@@ -71,6 +71,8 @@ func grpcErrorWithCode(rpcErr *RpcError, grpcCode codes.Code) error {
 	}
 	return withDetails.Err()
 }
+
+// grpcError 根据业务错误的 HTTP 状态码生成对应的 gRPC 错误。
 func grpcError(rpcErr *RpcError) error {
 	grpcCode := grpcCodeFromHTTPStatus(rpcErr.HTTPStatus())
 	return grpcErrorWithCode(rpcErr, grpcCode)

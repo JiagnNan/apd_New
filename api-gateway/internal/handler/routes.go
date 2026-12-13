@@ -16,16 +16,25 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 	server.AddRoutes(
 		[]rest.Route{
 			{
+				// 验证码登录
 				Method:  http.MethodPost,
 				Path:    "/login",
 				Handler: auth.NumberLoginHandler(serverCtx),
 			},
 			{
+				// 刷新登录凭证
+				Method:  http.MethodPost,
+				Path:    "/refreshToken",
+				Handler: auth.RefreshTokenHandler(serverCtx),
+			},
+			{
+				// 用户注册并登录
 				Method:  http.MethodPost,
 				Path:    "/register",
 				Handler: auth.RegisterHandler(serverCtx),
 			},
 			{
+				// 发送登录或注册验证码
 				Method:  http.MethodPost,
 				Path:    "/sendCode",
 				Handler: auth.SendCodeHandler(serverCtx),
@@ -37,6 +46,7 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 	server.AddRoutes(
 		[]rest.Route{
 			{
+				// 刷新腾讯 IM 登录凭证
 				Method:  http.MethodPost,
 				Path:    "/userSig/refresh",
 				Handler: auth.RefreshImUserSigHandler(serverCtx),

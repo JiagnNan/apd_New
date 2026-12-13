@@ -34,6 +34,7 @@ type ServiceContext struct {
 	IMTokens   *jwt.Manager
 }
 
+// NewServiceContext 初始化认证 RPC 使用的数据库、Redis 和业务服务。
 func NewServiceContext(c config.Config) *ServiceContext {
 	imService, err := im.New(c.IM, os.Getenv("APD_IM_SECRET_KEY"))
 	if err != nil {

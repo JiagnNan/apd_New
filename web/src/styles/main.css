@@ -1,0 +1,76 @@
+/* 全局样式入口，定义基础重置、字体、主题变量和通用按钮样式。 */
+:root {
+  --apd-primary: #6460ff;
+  --apd-primary-deep: #4540f8;
+  --apd-primary-soft: #f0edff;
+  --apd-text: #2d2852;
+  --apd-text-secondary: #6f6a8d;
+  --apd-border: #dcd8ff;
+  --apd-danger: #d03050;
+  --apd-success: #18a058;
+  font-family:
+    "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+  color: var(--apd-text);
+  background: #f7f5ff;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  min-height: 100%;
+  margin: 0;
+}
+
+body {
+  min-width: 320px;
+  background: #f7f5ff;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+a {
+  color: var(--apd-primary);
+}
+
+/* 主操作按钮，沿用参考项目的紫色渐变风格。 */
+.apd-primary-button {
+  width: 100%;
+  height: 50px;
+  border: 0;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #9975ff 0%, #4540f8 100%);
+  box-shadow: 0 12px 24px rgba(82, 72, 239, 0.24);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  transition:
+    opacity 160ms ease,
+    transform 160ms ease;
+}
+
+.apd-primary-button:not(:disabled):active {
+  transform: scale(0.99);
+}
+
+.apd-primary-button:disabled {
+  box-shadow: none;
+  opacity: 0.45;
+}

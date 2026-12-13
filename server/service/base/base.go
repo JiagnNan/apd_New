@@ -10,6 +10,7 @@ type BaseSvc struct {
 	userDao     *user.UserDao
 }
 
+// NewBaseSvc 创建负责分配用户 ID 和用户号码的基础服务。
 func NewBaseSvc(redis *redisx.Client, userDao *user.UserDao) *BaseSvc {
 	return &BaseSvc{
 		redisClient: redis,

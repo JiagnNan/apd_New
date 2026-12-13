@@ -4,41 +4,45 @@
 package types
 
 type ImUserSigResp struct {
-	ImEnabled         bool   `json:"imEnabled"`
-	ImSdkAppId        int64  `json:"imSdkAppId"`
-	ImUserId          string `json:"imUserId"`
-	ImUserSig         string `json:"imUserSig"`
-	ImUserSigExpireAt int64  `json:"imUserSigExpireAt"`
+	ImEnabled         bool   `json:"imEnabled"`         // IM 是否启用；当前网关恒返回 true
+	ImSdkAppId        int64  `json:"imSdkAppId"`        // 腾讯 IM 应用的 SDKAppID
+	ImUserId          string `json:"imUserId"`          // 当前用户在腾讯 IM 中的账号标识
+	ImUserSig         string `json:"imUserSig"`         // 当前 IM 账号的登录签名，仅供 IM SDK 登录使用
+	ImUserSigExpireAt int64  `json:"imUserSigExpireAt"` // 凭证过期时间，Unix 秒
 }
 
 type NumberLoginReq struct {
-	Number string `json:"number"`
-	Code   string `json:"code"`
+	Number string `json:"number"` // 已注册的手机号（含国家码）或邮箱，须与发码账号一致
+	Code   string `json:"code"`   // 使用 codeType="1" 获取的五位登录验证码，保留前导零
+}
+
+type RefreshTokenReq struct {
+	RefreshToken string `json:"refreshToken"` // 刷新会话使用的凭证，按环境单独保存
 }
 
 type RegisterReq struct {
-	Number string `json:"number"`
-	Code   string `json:"code"`
+	Number string `json:"number"` // 未注册的手机号（含国家码）或邮箱，须与发码账号一致
+	Code   string `json:"code"`   // 使用 codeType="2" 获取的五位注册验证码，保留前导零
 }
 
 type SendCodeReq struct {
-	Number   string `json:"number"`
-	CodeType string `json:"codeType"`
+	Number   string `json:"number"`   // 手机号（建议带国家码）或邮箱地址
+	CodeType string `json:"codeType"` // 业务场景，传 JSON 字符串，"1"=登录，"2"=注册
 }
 
 type SendCodeResp struct {
-	PhoneCode string `json:"phoneCode"` // 验证码，开发或应用内验证码场景返回
-	SentType  string `json:"sentType"`  // 本次发送类型：sms/email/app
-	CodeType  string `json:"codeType"`  //发送场景
-	NextType  string `json:"nextType"`  // 下次建议发送类型
-	TimeOut   int64  `json:"timeOut"`   // 再次发送等待时间，单位秒
-	ExpiresAt int64  `json:"expiresAt"` // 验证码过期时间，Unix 秒
+	PhoneCode string `json:"phoneCode"` // 当前返回的五位明文验证码，敏感字段，上线前应移除
+	SentType  string `json:"sentType"`  // 发送渠道，"4"=短信或邮件，"5"=APP
+	CodeType  string `json:"codeType"`  // 业务场景，"1"=登录，"2"=注册
+	NextType  string `json:"nextType"`  // 预留字段，当前返回空字符串
+	TimeOut   int64  `json:"timeOut"`   // 客户端建议等待秒数，当前为 60，倒计时结束后仍可能复用已有验证码
+	ExpiresAt int64  `json:"expiresAt"` // 验证码过期时间（Unix 秒），当前未赋值，返回 0
 }
 
 type TokenResp struct {
-	AccessToken          string `json:"accessToken"`          // 访问 Token
-	RefreshToken         string `json:"refreshToken"`         // 刷新 Token
+	AccessToken          string `json:"accessToken"`          // 访问凭证，受保护接口通过 Authorization 请求头以 Bearer 方式传递
+	RefreshToken         string `json:"refreshToken"`         // 刷新会话使用的凭证，按环境单独保存
 	AccessTokenExpireAt  int64  `json:"accessTokenExpireAt"`  // 访问 Token 过期时间，Unix 秒
 	RefreshTokenExpireAt int64  `json:"refreshTokenExpireAt"` // 刷新 Token 过期时间，Unix 秒
-	Jti                  string `json:"jti"`                  // Token 唯一标识，用于退出登录和黑名单
+	Jti                  string `json:"jti"`                  // 本次签发的访问令牌唯一标识
 }

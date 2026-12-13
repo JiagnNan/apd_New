@@ -6,24 +6,24 @@ import (
 	"strconv"
 
 	"github.com/JiagnNan/apd_New/commonlib/errorx"
+	"github.com/JiagnNan/apd_New/commonlib/rediskey"
 	"github.com/JiagnNan/apd_New/commonlib/redisx"
 	"golang.org/x/net/context"
 )
 
 const (
-	userCodeKey                     = "auth:user_code:available"
-	userCodeCursorKey               = "auth:user_code:cursor"
 	userCodePublishBatchLimit       = 500
 	targetStock               int64 = 10_000
 )
 
+// NextUserId 递增 Redis 计数器，分配下一个用户 ID。
 func (b *BaseSvc) NextUserId(ctx context.Context) (int64, error) {
-	const key = "userIdx"
-	return b.redisClient.Incr(ctx, key)
+	return b.redisClient.Incr(ctx, rediskey.UserIDCounter)
 }
 
+// UserCode 从 Redis 号码池取出一个用户号码，池空时返回限流错误。
 func (b *BaseSvc) UserCode(ctx context.Context) (int64, error) {
-	pop, err := b.redisClient.LPop(ctx, userCodeKey)
+	pop, err := b.redisClient.LPop(ctx, rediskey.UserCodePool)
 
 	if err != nil {
 		if redisx.IsNil(err) {
@@ -38,6 +38,7 @@ func (b *BaseSvc) UserCode(ctx context.Context) (int64, error) {
 	return num, nil
 }
 
+// publishUserCodes 游标匹配时，在一次原子操作中补充号码并推进游标。
 func (b *BaseSvc) publishUserCodes(ctx context.Context, expectedCursor string, codes []int64) (bool, error) {
 	const script = `
 local current = redis.call('GET', KEYS[2]) or ''
@@ -52,7 +53,7 @@ return 1
 	if len(codes) == 0 || len(codes) > userCodePublishBatchLimit {
 		return false, fmt.Errorf("user code batch size %d is outside 1–%d", len(codes), userCodePublishBatchLimit)
 	}
-	keys := []string{userCodeKey, userCodeCursorKey}
+	keys := []string{rediskey.UserCodePool, rediskey.UserCodeCursor}
 	args := make([]any, 0, len(codes)+2)
 	args = append(args, expectedCursor, codes[len(codes)-1])
 	for _, code := range codes {
@@ -81,14 +82,14 @@ return 1
 // 号码池补库存
 func (b *BaseSvc) SupplementUserCodes(ctx context.Context) error {
 	var cursor int64
-	lLen, err := b.redisClient.LLen(ctx, userCodeKey)
+	lLen, err := b.redisClient.LLen(ctx, rediskey.UserCodePool)
 	if err != nil {
 		return err
 	}
 	if lLen >= 2000 {
 		return nil
 	}
-	expectedCursor, err := b.redisClient.Get(ctx, userCodeCursorKey)
+	expectedCursor, err := b.redisClient.Get(ctx, rediskey.UserCodeCursor)
 
 	switch {
 	case err == nil:

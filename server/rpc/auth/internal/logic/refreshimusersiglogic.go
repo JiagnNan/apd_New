@@ -23,6 +23,7 @@ type RefreshImUserSigLogic struct {
 	svcCtx *svc.ServiceContext
 }
 
+// NewRefreshImUserSigLogic 为本次 IM 凭证刷新绑定请求上下文和服务依赖。
 func NewRefreshImUserSigLogic(ctx context.Context, svcCtx *svc.ServiceContext) *RefreshImUserSigLogic {
 	return &RefreshImUserSigLogic{ctx: ctx, svcCtx: svcCtx}
 }

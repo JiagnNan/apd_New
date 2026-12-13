@@ -10,6 +10,7 @@ import (
 	"google.golang.org/grpc/status"
 )
 
+// RefreshImUserSigHandler 检查授权头并处理 IM 登录凭证刷新请求。
 func RefreshImUserSigHandler(svcCtx *svc.ServiceContext) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
@@ -31,6 +32,7 @@ func RefreshImUserSigHandler(svcCtx *svc.ServiceContext) http.HandlerFunc {
 	}
 }
 
+// writeIMUnauthorized 返回 401，提示客户端提供有效的访问令牌。
 func writeIMUnauthorized(w http.ResponseWriter) {
 	w.Header().Set("WWW-Authenticate", "Bearer")
 	http.Error(w, "valid access token required", http.StatusUnauthorized)

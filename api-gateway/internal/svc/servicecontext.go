@@ -14,9 +14,12 @@ type ServiceContext struct {
 	Auth   authpb.AuthClient
 }
 
+// NewServiceContext 加载网关依赖，按配置创建认证 RPC 客户端。
 func NewServiceContext(c config.Config) *ServiceContext {
 	svc := &ServiceContext{Config: c}
 	if c.AuthRPC != nil {
+		// 避免 RPC 失败或慢调用日志泄露刷新凭证。
+		zrpc.DontLogClientContentForMethod(authpb.Auth_RefreshToken_FullMethodName)
 		svc.Auth = authpb.NewAuthClient(zrpc.MustNewClient(*c.AuthRPC).Conn())
 	}
 	return svc

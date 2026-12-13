@@ -14,16 +14,21 @@ import (
 )
 
 type (
-	NumberLoginReq = authpb.NumberLoginReq
-	RegisterReq    = authpb.RegisterReq
-	SendCodeReq    = authpb.SendCodeReq
-	SendCodeResp   = authpb.SendCodeResp
-	TokenResp      = authpb.TokenResp
+	ImUserSigReq    = authpb.ImUserSigReq
+	ImUserSigResp   = authpb.ImUserSigResp
+	NumberLoginReq  = authpb.NumberLoginReq
+	RefreshTokenReq = authpb.RefreshTokenReq
+	RegisterReq     = authpb.RegisterReq
+	SendCodeReq     = authpb.SendCodeReq
+	SendCodeResp    = authpb.SendCodeResp
+	TokenResp       = authpb.TokenResp
 
 	Auth interface {
 		NumberLogin(ctx context.Context, in *NumberLoginReq, opts ...grpc.CallOption) (*TokenResp, error)
 		Register(ctx context.Context, in *RegisterReq, opts ...grpc.CallOption) (*TokenResp, error)
 		SendCode(ctx context.Context, in *SendCodeReq, opts ...grpc.CallOption) (*SendCodeResp, error)
+		RefreshImUserSig(ctx context.Context, in *ImUserSigReq, opts ...grpc.CallOption) (*ImUserSigResp, error)
+		RefreshToken(ctx context.Context, in *RefreshTokenReq, opts ...grpc.CallOption) (*TokenResp, error)
 	}
 
 	defaultAuth struct {
@@ -50,4 +55,14 @@ func (m *defaultAuth) Register(ctx context.Context, in *RegisterReq, opts ...grp
 func (m *defaultAuth) SendCode(ctx context.Context, in *SendCodeReq, opts ...grpc.CallOption) (*SendCodeResp, error) {
 	client := authpb.NewAuthClient(m.cli.Conn())
 	return client.SendCode(ctx, in, opts...)
+}
+
+func (m *defaultAuth) RefreshImUserSig(ctx context.Context, in *ImUserSigReq, opts ...grpc.CallOption) (*ImUserSigResp, error) {
+	client := authpb.NewAuthClient(m.cli.Conn())
+	return client.RefreshImUserSig(ctx, in, opts...)
+}
+
+func (m *defaultAuth) RefreshToken(ctx context.Context, in *RefreshTokenReq, opts ...grpc.CallOption) (*TokenResp, error) {
+	client := authpb.NewAuthClient(m.cli.Conn())
+	return client.RefreshToken(ctx, in, opts...)
 }

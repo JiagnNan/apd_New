@@ -14,6 +14,7 @@ import (
 
 var brevoKey = os.Getenv("BreveKey")
 
+// SendEmail 根据客户端 IP 选择中文或英文模板并发送验证码邮件。
 func (s *SmsSvc) SendEmail(ctx context.Context, toEmail, code string) error {
 	var subject, content string
 	md := mdata.FromContext(ctx)
@@ -57,6 +58,8 @@ func (s *SmsSvc) SendEmail(ctx context.Context, toEmail, code string) error {
 
 	return s.sendEmail(ctx, toEmail, subject, content)
 }
+
+// sendEmail 通过 Brevo 发送 HTML 邮件并检查发送结果。
 func (s *SmsSvc) sendEmail(ctx context.Context, toEmail, subject, content string) error {
 	cfg := sendinblue.NewConfiguration()
 	cfg.AddDefaultHeader("api-key", brevoKey)

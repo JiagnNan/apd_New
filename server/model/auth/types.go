@@ -8,6 +8,7 @@ const (
 	CodeTypeRegister
 )
 
+// Valid 判断验证码用途是否为登录或注册。
 func (t CodeType) Valid() bool {
 	switch t {
 	case CodeTypeLogin, CodeTypeRegister:

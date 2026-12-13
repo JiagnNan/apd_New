@@ -19,6 +19,7 @@ type SendCodeLogic struct {
 	svcCtx *svc.ServiceContext
 }
 
+// NewSendCodeLogic 为当前请求创建验证码发送逻辑。
 func NewSendCodeLogic(ctx context.Context, svcCtx *svc.ServiceContext) *SendCodeLogic {
 	return &SendCodeLogic{
 		Logger: logx.WithContext(ctx),
@@ -27,6 +28,7 @@ func NewSendCodeLogic(ctx context.Context, svcCtx *svc.ServiceContext) *SendCode
 	}
 }
 
+// SendCode 将接收账号和验证码用途传给认证服务。
 func (l *SendCodeLogic) SendCode(req *types.SendCodeReq) (resp *types.SendCodeResp, err error) {
 	v, err := l.svcCtx.Auth.SendCode(l.ctx, &authpb.SendCodeReq{
 		Number:   req.Number,

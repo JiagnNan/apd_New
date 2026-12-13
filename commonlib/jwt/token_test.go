@@ -1,13 +1,80 @@
 package jwt
 
 import (
+	"errors"
 	"strings"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	jwtlib "github.com/golang-jwt/jwt/v4"
 )
 
+// TestRotateTokenPairFixedDeadline 验证多次刷新会更换令牌，但会话截止时间固定。
+func TestRotateTokenPairFixedDeadline(t *testing.T) {
+	// synctest 使用虚拟时钟，覆盖刷新临界点，无需真实等待。
+	synctest.Test(t, func(t *testing.T) {
+		m, err := NewManager(Config{
+			AccessSecret: strings.Repeat("a", 32), RefreshSecret: strings.Repeat("r", 32),
+			AccessTTL: time.Hour, RefreshTTL: 2 * time.Hour,
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		start := time.Now()
+		pair, err := m.GenerateTokenPair(42, "session", "web")
+		if err != nil {
+			t.Fatal(err)
+		}
+		deadline := start.Add(2 * time.Hour)
+		for _, minutes := range []int{30, 95, 119} {
+			time.Sleep(time.Until(start.Add(time.Duration(minutes) * time.Minute)))
+			old, err := m.ParseRefreshToken(pair.RefreshToken)
+			if err != nil {
+				t.Fatal(err)
+			}
+			next, err := m.RotateTokenPair(old)
+			if err != nil {
+				t.Fatal(err)
+			}
+			access, err := m.ParseAccessToken(next.AccessToken)
+			if err != nil {
+				t.Fatal(err)
+			}
+			refresh, err := m.ParseRefreshToken(next.RefreshToken)
+			if err != nil {
+				t.Fatal(err)
+			}
+			wantAccess := start.Add(time.Duration(min(minutes+60, 120)) * time.Minute)
+			if !next.AccessExpireAt.Equal(wantAccess) || !access.ExpiresAt.Equal(wantAccess) ||
+				!next.RefreshExpireAt.Equal(deadline) || !refresh.ExpiresAt.Equal(deadline) {
+				t.Fatalf("minute %d: unexpected expiration times %v / %v", minutes, next.AccessExpireAt, next.RefreshExpireAt)
+			}
+			if access.ID != next.AccessJTI || next.AccessJTI == pair.AccessJTI || refresh.ID == old.ID {
+				t.Fatal("token identifiers did not rotate")
+			}
+			for _, c := range []*Claims{access, refresh} {
+				if c.UserID != 42 || c.Platform != "web" || c.SessionID != "session" || !c.IssuedAt.Equal(time.Now()) {
+					t.Fatal("session identity or issuance time changed unexpectedly")
+				}
+			}
+			pair = next
+		}
+		last, err := m.ParseRefreshToken(pair.RefreshToken)
+		if err != nil {
+			t.Fatal(err)
+		}
+		time.Sleep(time.Until(deadline))
+		if _, err := m.ParseRefreshToken(pair.RefreshToken); err == nil {
+			t.Fatal("accepted refresh token at the session deadline")
+		}
+		if _, err := m.RotateTokenPair(last); !errors.Is(err, ErrSessionExpired) {
+			t.Fatalf("deadline reached during refresh: %v", err)
+		}
+	})
+}
+
+// TestTokenPair 验证两种令牌的身份信息、有效期和用途限制。
 func TestTokenPair(t *testing.T) {
 	m, err := NewManager(Config{
 		AccessSecret: strings.Repeat("a", 32), RefreshSecret: strings.Repeat("b", 32),

@@ -20,6 +20,7 @@ type UserInfo struct {
 	CharmLevel  int       `gorm:"column:charm_level;"`
 }
 
+// TableName 返回用户信息表名。
 func (UserInfo) TableName() string {
 	return "user_info"
 }
@@ -31,6 +32,7 @@ type RegisterInfo struct {
 	Status uint8   `gorm:"column:status;not null;default:0"`
 }
 
+// TableName 返回注册记录表名。
 func (RegisterInfo) TableName() string {
 	return "register_info"
 }

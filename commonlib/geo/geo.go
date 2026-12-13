@@ -13,6 +13,7 @@ var data []byte
 
 var mmdb *geolite.Reader
 
+// init 加载内嵌的 GeoLite 国家数据库。
 func init() {
 	var err error
 	mmdb, err = geolite.FromBytes(data)
@@ -21,6 +22,7 @@ func init() {
 	}
 }
 
+// parseIp 解析 IPv4 或 IPv6 地址，支持带端口的输入。
 func parseIp(ip string) net.IP {
 	ip = strings.TrimSpace(ip)
 
@@ -40,6 +42,7 @@ func parseIp(ip string) net.IP {
 	return net.ParseIP(host)
 }
 
+// IsCN 判断 IP 对应的国家代码是否为 CN。
 func IsCN(ip string) bool {
 	country, err := mmdb.Country(parseIp(ip))
 	if err != nil {
@@ -75,6 +78,7 @@ func GetContinentCode(ip string) string {
 	return country.Continent.Code
 }
 
+// GetCountry 查询 IP 所属国家，查询失败时返回空的国家信息。
 func GetCountry(ctx context.Context, ip string) *geolite.Country {
 	country, err := mmdb.Country(parseIp(ip))
 	if err != nil {

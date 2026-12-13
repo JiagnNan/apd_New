@@ -25,10 +25,13 @@ var dialCodeByISO2 = make(map[string]string)
 
 var conflictingISO2 = make(map[string]bool)
 
+// GetCountry 按国际电话区号查找国家或地区信息。
 func GetCountry(countryCode string) (Country, bool) {
 	v, ok := countryMap[countryCode]
 	return v, ok
 }
+
+// GetDialCodeByISO2 按两位国家代码查找唯一区号，缺失或有冲突时返回 false。
 func GetDialCodeByISO2(iso2 string) (string, bool) {
 	iso2 = strings.ToUpper(strings.TrimSpace(iso2))
 	if conflictingISO2[iso2] {
@@ -43,6 +46,7 @@ func GetCountries() []Country {
 	return countryList
 }
 
+// init 读取内嵌的国家配置，建立区号和国家代码索引。
 func init() {
 	x := strings.Split(countryTxt, "\n")
 	for _, v := range x {

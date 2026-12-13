@@ -3,7 +3,7 @@ package auth
 import (
 	"encoding/json"
 	"errors"
-	"fmt"
+	"github.com/JiagnNan/apd_New/commonlib/rediskey"
 	"github.com/JiagnNan/apd_New/commonlib/redisx"
 	"golang.org/x/net/context"
 	"time"
@@ -13,6 +13,7 @@ type SessionDao struct {
 	redisClient *redisx.Client
 }
 
+// NewSessionDao 创建使用 Redis 存取登录会话的 DAO。
 func NewSessionDao(client *redisx.Client) *SessionDao {
 	return &SessionDao{
 		redisClient: client,
@@ -27,12 +28,9 @@ type Session struct {
 	DeviceId        string `json:"deviceId,optional"`
 }
 
-const (
-	sessionKeyFormat = "auth:session:%d:%s"
-)
-
+// GetSession 按用户 ID 和平台读取当前会话。
 func (d *SessionDao) GetSession(ctx context.Context, userID int64, platform string) (*Session, error) {
-	raw, err := d.redisClient.Get(ctx, fmt.Sprintf(sessionKeyFormat, userID, platform))
+	raw, err := d.redisClient.Get(ctx, rediskey.AuthSession(userID, platform))
 	if err != nil {
 		return nil, err
 	}
@@ -43,8 +41,9 @@ func (d *SessionDao) GetSession(ctx context.Context, userID int64, platform stri
 	return &session, nil
 }
 
+// SaveSession 覆盖用户在该平台的会话，并设置与刷新令牌相同的过期时间。
 func (d *SessionDao) SaveSession(ctx context.Context, userId int64, platform string, session Session) error {
-	key := fmt.Sprintf(sessionKeyFormat, userId, platform)
+	key := rediskey.AuthSession(userId, platform)
 	t := time.Until(time.Unix(session.RefreshExpireAt, 0))
 	if t <= 0 {
 		return errors.New("session expired")
@@ -54,4 +53,30 @@ func (d *SessionDao) SaveSession(ctx context.Context, userId int64, platform str
 		return err
 	}
 	return d.redisClient.Set(ctx, key, b, t)
+}
+
+// RotateSession 只替换当前会话的两个哈希。同一个旧凭证只能成功一次，
+// 刷新过程中发生的重新登录或退出也不能被旧会话覆盖。
+func (d *SessionDao) RotateSession(ctx context.Context, userID int64, platform, oldRefreshHash string, next Session) (bool, error) {
+	const script = `
+local raw = redis.call('GET', KEYS[1])
+if not raw or redis.call('PTTL', KEYS[1]) <= 0 then
+    return 0
+end
+local current = cjson.decode(raw)
+if current.sid ~= ARGV[1] or current.refreshHash ~= ARGV[2]
+    or current.refreshExpireAt ~= tonumber(ARGV[3]) then
+    return 0
+end
+current.accessHash = ARGV[4]
+current.refreshHash = ARGV[5]
+redis.call('SET', KEYS[1], cjson.encode(current), 'KEEPTTL')
+return 1
+`
+	result, err := d.redisClient.Eval(ctx, script, []string{rediskey.AuthSession(userID, platform)},
+		next.SessionId, oldRefreshHash, next.RefreshExpireAt, next.AccessHash, next.RefreshHash)
+	if err != nil {
+		return false, err
+	}
+	return result == int64(1), nil
 }

@@ -8,6 +8,7 @@ import (
 	"google.golang.org/grpc/status"
 )
 
+// TestUnaryServerInterceptorKeepsBusinessCode 验证拦截器转换错误后仍能还原原始业务码。
 func TestUnaryServerInterceptorKeepsBusinessCode(t *testing.T) {
 	_, err := UnaryServerInterceptor(context.Background(), nil, nil,
 		func(context.Context, any) (any, error) { return nil, ERR_PHONE_CODE_INVALID })

@@ -23,6 +23,7 @@ type RegisterLogic struct {
 	logx.Logger
 }
 
+// NewRegisterLogic 为本次注册绑定请求上下文和认证服务依赖。
 func NewRegisterLogic(ctx context.Context, svcCtx *svc.ServiceContext) *RegisterLogic {
 	return &RegisterLogic{
 		ctx:    ctx,
@@ -31,6 +32,7 @@ func NewRegisterLogic(ctx context.Context, svcCtx *svc.ServiceContext) *Register
 	}
 }
 
+// Register 校验注册验证码，创建账号并签发登录凭证。
 func (l *RegisterLogic) Register(in *authpb.RegisterReq) (*authpb.TokenResp, error) {
 	var phoneNumber string
 	var isPhone bool

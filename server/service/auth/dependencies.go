@@ -11,4 +11,5 @@ type AuthCodeRepository interface {
 	DeleteAuthCode(ctx context.Context, phoneNumber string, codeType model.CodeType) error
 	ConsumeAuthCode(ctx context.Context, code *model.AuthCode) bool
 	Login(ctx context.Context, authLogin *model.AuthLogin) error
+	IsAccountActive(ctx context.Context, userID int64) (bool, error)
 }

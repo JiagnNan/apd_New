@@ -13,6 +13,7 @@ type AuthCode struct {
 	Deleted     uint8  `gorm:"column:deleted;"`
 }
 
+// TableName 返回验证码记录表名。
 func (AuthCode) TableName() string {
 	return "auth_code"
 }
@@ -34,6 +35,7 @@ type AuthLogin struct {
 	Deleted       uint8            `gorm:"column:deleted;"`
 }
 
+// TableName 返回账号登录日志表名。
 func (AuthLogin) TableName() string {
 	return "auth_login"
 }

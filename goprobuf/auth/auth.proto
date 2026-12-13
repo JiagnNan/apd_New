@@ -45,9 +45,14 @@ message ImUserSigResp {
   int64 expiresAt = 4;
 }
 
+message RefreshTokenReq {
+  string refreshToken = 1;
+}
+
 service auth {
   rpc NumberLogin(NumberLoginReq) returns (TokenResp);
   rpc Register(RegisterReq) returns (TokenResp);
   rpc SendCode(SendCodeReq) returns (SendCodeResp);
   rpc RefreshImUserSig(ImUserSigReq) returns (ImUserSigResp);
+  rpc RefreshToken(RefreshTokenReq) returns (TokenResp);
 }

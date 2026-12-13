@@ -1,14 +1,12 @@
 package sms
 
 import (
-	"fmt"
+	"github.com/JiagnNan/apd_New/commonlib/rediskey"
 	"golang.org/x/net/context"
 	"time"
 )
 
-const authPhoneCodeKey = "auth:send:phone:code:%s"
-
+// setCode 将手机号或邮箱对应的验证码在 Redis 中缓存一分钟。
 func (s *SmsSvc) setCode(ctx context.Context, phone, code string) error {
-	err := s.redisClient.Set(ctx, fmt.Sprintf(authPhoneCodeKey, phone), code, 5*time.Minute)
-	return err
+	return s.redisClient.Set(ctx, rediskey.VerificationCode(phone), code, time.Minute)
 }

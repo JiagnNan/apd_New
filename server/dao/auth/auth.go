@@ -2,6 +2,7 @@ package auth
 
 import (
 	model "github.com/JiagnNan/apd_New/server/model/auth"
+	usermodel "github.com/JiagnNan/apd_New/server/model/user"
 	"golang.org/x/net/context"
 	"gorm.io/gorm"
 	"time"
@@ -21,6 +22,7 @@ func (d *AuthDao) DB(ctx context.Context) *gorm.DB {
 	return d.db.WithContext(ctx)
 }
 
+// GetAuthCode 按手机号或邮箱及验证码用途查询记录。
 func (d *AuthDao) GetAuthCode(ctx context.Context, phoneNumber string, codeType model.CodeType) (*model.AuthCode, error) {
 	var v model.AuthCode
 	err := d.DB(ctx).
@@ -29,9 +31,13 @@ func (d *AuthDao) GetAuthCode(ctx context.Context, phoneNumber string, codeType 
 		Take(&v).Error
 	return &v, err
 }
+
+// SaveAuthCode 新增或更新验证码记录。
 func (d *AuthDao) SaveAuthCode(ctx context.Context, authCode *model.AuthCode) error {
 	return d.DB(ctx).Save(authCode).Error
 }
+
+// DeleteAuthCode 将指定账号和用途下的验证码标记为已删除。
 func (d *AuthDao) DeleteAuthCode(ctx context.Context, phoneNumber string, codeType model.CodeType) error {
 	err := d.DB(ctx).Table("auth_code").
 		Where("number = ? and deleted = 0", phoneNumber).
@@ -39,6 +45,8 @@ func (d *AuthDao) DeleteAuthCode(ctx context.Context, phoneNumber string, codeTy
 		Update("deleted", 1).Error
 	return err
 }
+
+// ConsumeAuthCode 将仍有效的验证码原子地标为已用，仅首次使用成功。
 func (d *AuthDao) ConsumeAuthCode(ctx context.Context, code *model.AuthCode) bool {
 	result := d.DB(ctx).Model(&model.AuthCode{}).
 		Where("id = ? AND code = ? AND expires_time = ?",
@@ -52,6 +60,17 @@ func (d *AuthDao) ConsumeAuthCode(ctx context.Context, code *model.AuthCode) boo
 	return result.RowsAffected == 1
 }
 
+// Login 写入一条登录、注册或退出记录。
 func (d *AuthDao) Login(ctx context.Context, authLogin *model.AuthLogin) error {
 	return d.DB(ctx).Create(&authLogin).Error
+}
+
+// IsAccountActive 刷新时重新检查账号，避免为已注销或封禁的用户签发凭证。
+func (d *AuthDao) IsAccountActive(ctx context.Context, userID int64) (bool, error) {
+	var user usermodel.UserInfo
+	result := d.DB(ctx).Select("is_logoff", "black_time").Where("id = ?", userID).Find(&user)
+	if result.Error != nil {
+		return false, result.Error
+	}
+	return result.RowsAffected == 1 && user.IsLogoff == 0 && user.BlackTime == 0, nil
 }

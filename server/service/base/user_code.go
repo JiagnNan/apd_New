@@ -10,6 +10,7 @@ const (
 	maxUserCode = 99999999
 )
 
+// isValidUserCode 检查八位用户号码的数字分布、重复和连续排列规则。
 func isValidUserCode(code int64) bool {
 	if code < minUserCode || code > maxUserCode {
 		return false
@@ -64,6 +65,7 @@ func isValidUserCode(code int64) bool {
 	return true
 }
 
+// nextValidUserCode 从游标之后查找下一个合规号码，号码耗尽时返回 false。
 func nextValidUserCode(cursor int64) (int64, bool) {
 	if cursor >= maxUserCode {
 		return 0, false
@@ -81,6 +83,7 @@ func nextValidUserCode(cursor int64) (int64, bool) {
 	return 0, false
 }
 
+// buildUserCodes 从游标之后按升序生成最多 limit 个合规号码。
 func buildUserCodes(cursor int64, limit int) []int64 {
 	if limit <= 0 {
 		return nil

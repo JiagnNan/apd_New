@@ -1,0 +1,1189 @@
+{
+  "components": {
+    "securitySchemes": {
+      "BearerAuth": {
+        "bearerFormat": "JWT",
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  },
+  "info": {
+    "title": "APD",
+    "version": "1.0.0"
+  },
+  "openapi": "3.0.3",
+  "paths": {
+    "/api/v1/auth/login": {
+      "post": {
+        "operationId": "NumberLogin",
+        "parameters": [
+          {
+            "example": "1.0.0",
+            "in": "header",
+            "name": "X-App-Version",
+            "required": false,
+            "schema": {
+              "default": "1.0.0",
+              "type": "string"
+            }
+          },
+          {
+            "example": "PC",
+            "in": "header",
+            "name": "X-Device-Model",
+            "required": false,
+            "schema": {
+              "default": "PC",
+              "type": "string"
+            }
+          },
+          {
+            "example": "zh-CN",
+            "in": "header",
+            "name": "X-Lang-Code",
+            "required": false,
+            "schema": {
+              "default": "zh-CN",
+              "type": "string"
+            }
+          },
+          {
+            "example": "zh-CN",
+            "in": "header",
+            "name": "X-Lang-Pack",
+            "required": false,
+            "schema": {
+              "default": "zh-CN",
+              "type": "string"
+            }
+          },
+          {
+            "example": "web",
+            "in": "header",
+            "name": "X-Platform",
+            "required": true,
+            "schema": {
+              "default": "web",
+              "enum": [
+                "web",
+                "android",
+                "ios"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "example": "zh-CN",
+            "in": "header",
+            "name": "X-System-Lang-Code",
+            "required": false,
+            "schema": {
+              "default": "zh-CN",
+              "type": "string"
+            }
+          },
+          {
+            "example": "Windows",
+            "in": "header",
+            "name": "X-System-Version",
+            "required": false,
+            "schema": {
+              "default": "Windows",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "code": "01234",
+                "number": "test@example.com"
+              },
+              "schema": {
+                "example": {
+                  "code": "01234",
+                  "number": "test@example.com"
+                },
+                "properties": {
+                  "code": {
+                    "description": "使用 codeType=\"1\" 获取的五位登录验证码，保留前导零",
+                    "example": "01234",
+                    "type": "string"
+                  },
+                  "number": {
+                    "description": "已注册的手机号（含国家码）或邮箱，须与发码账号一致",
+                    "example": "test@example.com",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "number",
+                  "code"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "data": {
+                    "accessToken": "example_access_token",
+                    "accessTokenExpireAt": 1800000000,
+                    "jti": "example_jti",
+                    "refreshToken": "example_refresh_token",
+                    "refreshTokenExpireAt": 1800003600
+                  },
+                  "msg": "SUCCESS"
+                },
+                "schema": {
+                  "example": {
+                    "code": 200,
+                    "data": {
+                      "accessToken": "example_access_token",
+                      "accessTokenExpireAt": 1800000000,
+                      "jti": "example_jti",
+                      "refreshToken": "example_refresh_token",
+                      "refreshTokenExpireAt": 1800003600
+                    },
+                    "msg": "SUCCESS"
+                  },
+                  "properties": {
+                    "code": {
+                      "description": "业务成功码",
+                      "enum": [
+                        200
+                      ],
+                      "example": 200,
+                      "format": "int32",
+                      "type": "integer"
+                    },
+                    "data": {
+                      "example": {
+                        "accessToken": "example_access_token",
+                        "accessTokenExpireAt": 1800000000,
+                        "jti": "example_jti",
+                        "refreshToken": "example_refresh_token",
+                        "refreshTokenExpireAt": 1800003600
+                      },
+                      "properties": {
+                        "accessToken": {
+                          "description": "访问凭证，受保护接口通过 Authorization 请求头以 Bearer 方式传递",
+                          "example": "example_access_token",
+                          "type": "string"
+                        },
+                        "accessTokenExpireAt": {
+                          "description": "访问 Token 过期时间，Unix 秒",
+                          "example": 1800000000,
+                          "format": "int64",
+                          "type": "integer"
+                        },
+                        "jti": {
+                          "description": "本次签发的访问令牌唯一标识",
+                          "example": "example_jti",
+                          "type": "string"
+                        },
+                        "refreshToken": {
+                          "description": "刷新会话使用的凭证，按环境单独保存",
+                          "example": "example_refresh_token",
+                          "type": "string"
+                        },
+                        "refreshTokenExpireAt": {
+                          "description": "刷新 Token 过期时间，Unix 秒",
+                          "example": 1800003600,
+                          "format": "int64",
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "accessToken",
+                        "refreshToken",
+                        "accessTokenExpireAt",
+                        "refreshTokenExpireAt",
+                        "jti"
+                      ],
+                      "type": "object"
+                    },
+                    "msg": {
+                      "description": "业务提示信息",
+                      "example": "SUCCESS",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "msg",
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "成功"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 500001,
+                  "data": null,
+                  "msg": "服务器内部错误"
+                }
+              }
+            },
+            "description": "业务错误示例，实际响应以网关为准"
+          }
+        },
+        "security": [],
+        "summary": "验证码登录",
+        "tags": [
+          "认证管理"
+        ]
+      }
+    },
+    "/api/v1/auth/refreshToken": {
+      "post": {
+        "operationId": "RefreshToken",
+        "parameters": [
+          {
+            "example": "1.0.0",
+            "in": "header",
+            "name": "X-App-Version",
+            "required": false,
+            "schema": {
+              "default": "1.0.0",
+              "type": "string"
+            }
+          },
+          {
+            "example": "PC",
+            "in": "header",
+            "name": "X-Device-Model",
+            "required": false,
+            "schema": {
+              "default": "PC",
+              "type": "string"
+            }
+          },
+          {
+            "example": "zh-CN",
+            "in": "header",
+            "name": "X-Lang-Code",
+            "required": false,
+            "schema": {
+              "default": "zh-CN",
+              "type": "string"
+            }
+          },
+          {
+            "example": "zh-CN",
+            "in": "header",
+            "name": "X-Lang-Pack",
+            "required": false,
+            "schema": {
+              "default": "zh-CN",
+              "type": "string"
+            }
+          },
+          {
+            "example": "web",
+            "in": "header",
+            "name": "X-Platform",
+            "required": false,
+            "schema": {
+              "default": "web",
+              "enum": [
+                "web",
+                "android",
+                "ios"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "example": "zh-CN",
+            "in": "header",
+            "name": "X-System-Lang-Code",
+            "required": false,
+            "schema": {
+              "default": "zh-CN",
+              "type": "string"
+            }
+          },
+          {
+            "example": "Windows",
+            "in": "header",
+            "name": "X-System-Version",
+            "required": false,
+            "schema": {
+              "default": "Windows",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "refreshToken": "{{refreshToken}}"
+              },
+              "schema": {
+                "example": {
+                  "refreshToken": "{{refreshToken}}"
+                },
+                "properties": {
+                  "refreshToken": {
+                    "description": "仅可成功使用一次，无需携带 AccessToken",
+                    "example": "{{refreshToken}}",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "refreshToken"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "data": {
+                    "accessToken": "example_access_token",
+                    "accessTokenExpireAt": 1800000000,
+                    "jti": "example_jti",
+                    "refreshToken": "example_refresh_token",
+                    "refreshTokenExpireAt": 1800003600
+                  },
+                  "msg": "SUCCESS"
+                },
+                "schema": {
+                  "example": {
+                    "code": 200,
+                    "data": {
+                      "accessToken": "example_access_token",
+                      "accessTokenExpireAt": 1800000000,
+                      "jti": "example_jti",
+                      "refreshToken": "example_refresh_token",
+                      "refreshTokenExpireAt": 1800003600
+                    },
+                    "msg": "SUCCESS"
+                  },
+                  "properties": {
+                    "code": {
+                      "description": "业务成功码",
+                      "enum": [
+                        200
+                      ],
+                      "example": 200,
+                      "format": "int32",
+                      "type": "integer"
+                    },
+                    "data": {
+                      "example": {
+                        "accessToken": "example_access_token",
+                        "accessTokenExpireAt": 1800000000,
+                        "jti": "example_jti",
+                        "refreshToken": "example_refresh_token",
+                        "refreshTokenExpireAt": 1800003600
+                      },
+                      "properties": {
+                        "accessToken": {
+                          "description": "访问凭证，受保护接口通过 Authorization 请求头以 Bearer 方式传递",
+                          "example": "example_access_token",
+                          "type": "string"
+                        },
+                        "accessTokenExpireAt": {
+                          "description": "访问 Token 过期时间，Unix 秒",
+                          "example": 1800000000,
+                          "format": "int64",
+                          "type": "integer"
+                        },
+                        "jti": {
+                          "description": "本次签发的访问令牌唯一标识",
+                          "example": "example_jti",
+                          "type": "string"
+                        },
+                        "refreshToken": {
+                          "description": "刷新会话使用的凭证，按环境单独保存",
+                          "example": "example_refresh_token",
+                          "type": "string"
+                        },
+                        "refreshTokenExpireAt": {
+                          "description": "刷新 Token 过期时间，Unix 秒",
+                          "example": 1800003600,
+                          "format": "int64",
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "accessToken",
+                        "refreshToken",
+                        "accessTokenExpireAt",
+                        "refreshTokenExpireAt",
+                        "jti"
+                      ],
+                      "type": "object"
+                    },
+                    "msg": {
+                      "description": "业务提示信息",
+                      "example": "SUCCESS",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "msg",
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "成功"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 500001,
+                  "data": null,
+                  "msg": "服务器内部错误"
+                }
+              }
+            },
+            "description": "业务错误示例，实际响应以网关为准"
+          }
+        },
+        "security": [],
+        "summary": "刷新登录凭证",
+        "tags": [
+          "认证管理"
+        ]
+      }
+    },
+    "/api/v1/auth/register": {
+      "post": {
+        "operationId": "Register",
+        "parameters": [
+          {
+            "example": "1.0.0",
+            "in": "header",
+            "name": "X-App-Version",
+            "required": false,
+            "schema": {
+              "default": "1.0.0",
+              "type": "string"
+            }
+          },
+          {
+            "example": "PC",
+            "in": "header",
+            "name": "X-Device-Model",
+            "required": false,
+            "schema": {
+              "default": "PC",
+              "type": "string"
+            }
+          },
+          {
+            "example": "zh-CN",
+            "in": "header",
+            "name": "X-Lang-Code",
+            "required": false,
+            "schema": {
+              "default": "zh-CN",
+              "type": "string"
+            }
+          },
+          {
+            "example": "zh-CN",
+            "in": "header",
+            "name": "X-Lang-Pack",
+            "required": false,
+            "schema": {
+              "default": "zh-CN",
+              "type": "string"
+            }
+          },
+          {
+            "example": "web",
+            "in": "header",
+            "name": "X-Platform",
+            "required": true,
+            "schema": {
+              "default": "web",
+              "enum": [
+                "web",
+                "android",
+                "ios"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "example": "zh-CN",
+            "in": "header",
+            "name": "X-System-Lang-Code",
+            "required": false,
+            "schema": {
+              "default": "zh-CN",
+              "type": "string"
+            }
+          },
+          {
+            "example": "Windows",
+            "in": "header",
+            "name": "X-System-Version",
+            "required": false,
+            "schema": {
+              "default": "Windows",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "code": "01234",
+                "number": "test@example.com"
+              },
+              "schema": {
+                "example": {
+                  "code": "01234",
+                  "number": "test@example.com"
+                },
+                "properties": {
+                  "code": {
+                    "description": "使用 codeType=\"2\" 获取的五位注册验证码，保留前导零",
+                    "example": "01234",
+                    "type": "string"
+                  },
+                  "number": {
+                    "description": "未注册的手机号（含国家码）或邮箱，须与发码账号一致",
+                    "example": "test@example.com",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "number",
+                  "code"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "data": {
+                    "accessToken": "example_access_token",
+                    "accessTokenExpireAt": 1800000000,
+                    "jti": "example_jti",
+                    "refreshToken": "example_refresh_token",
+                    "refreshTokenExpireAt": 1800003600
+                  },
+                  "msg": "SUCCESS"
+                },
+                "schema": {
+                  "example": {
+                    "code": 200,
+                    "data": {
+                      "accessToken": "example_access_token",
+                      "accessTokenExpireAt": 1800000000,
+                      "jti": "example_jti",
+                      "refreshToken": "example_refresh_token",
+                      "refreshTokenExpireAt": 1800003600
+                    },
+                    "msg": "SUCCESS"
+                  },
+                  "properties": {
+                    "code": {
+                      "description": "业务成功码",
+                      "enum": [
+                        200
+                      ],
+                      "example": 200,
+                      "format": "int32",
+                      "type": "integer"
+                    },
+                    "data": {
+                      "example": {
+                        "accessToken": "example_access_token",
+                        "accessTokenExpireAt": 1800000000,
+                        "jti": "example_jti",
+                        "refreshToken": "example_refresh_token",
+                        "refreshTokenExpireAt": 1800003600
+                      },
+                      "properties": {
+                        "accessToken": {
+                          "description": "访问凭证，受保护接口通过 Authorization 请求头以 Bearer 方式传递",
+                          "example": "example_access_token",
+                          "type": "string"
+                        },
+                        "accessTokenExpireAt": {
+                          "description": "访问 Token 过期时间，Unix 秒",
+                          "example": 1800000000,
+                          "format": "int64",
+                          "type": "integer"
+                        },
+                        "jti": {
+                          "description": "本次签发的访问令牌唯一标识",
+                          "example": "example_jti",
+                          "type": "string"
+                        },
+                        "refreshToken": {
+                          "description": "刷新会话使用的凭证，按环境单独保存",
+                          "example": "example_refresh_token",
+                          "type": "string"
+                        },
+                        "refreshTokenExpireAt": {
+                          "description": "刷新 Token 过期时间，Unix 秒",
+                          "example": 1800003600,
+                          "format": "int64",
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "accessToken",
+                        "refreshToken",
+                        "accessTokenExpireAt",
+                        "refreshTokenExpireAt",
+                        "jti"
+                      ],
+                      "type": "object"
+                    },
+                    "msg": {
+                      "description": "业务提示信息",
+                      "example": "SUCCESS",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "msg",
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "成功"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 500001,
+                  "data": null,
+                  "msg": "服务器内部错误"
+                }
+              }
+            },
+            "description": "业务错误示例，实际响应以网关为准"
+          }
+        },
+        "security": [],
+        "summary": "用户注册并登录",
+        "tags": [
+          "认证管理"
+        ]
+      }
+    },
+    "/api/v1/auth/sendCode": {
+      "post": {
+        "operationId": "SendCode",
+        "parameters": [
+          {
+            "example": "1.0.0",
+            "in": "header",
+            "name": "X-App-Version",
+            "required": false,
+            "schema": {
+              "default": "1.0.0",
+              "type": "string"
+            }
+          },
+          {
+            "example": "PC",
+            "in": "header",
+            "name": "X-Device-Model",
+            "required": false,
+            "schema": {
+              "default": "PC",
+              "type": "string"
+            }
+          },
+          {
+            "example": "zh-CN",
+            "in": "header",
+            "name": "X-Lang-Code",
+            "required": false,
+            "schema": {
+              "default": "zh-CN",
+              "type": "string"
+            }
+          },
+          {
+            "example": "zh-CN",
+            "in": "header",
+            "name": "X-Lang-Pack",
+            "required": false,
+            "schema": {
+              "default": "zh-CN",
+              "type": "string"
+            }
+          },
+          {
+            "example": "web",
+            "in": "header",
+            "name": "X-Platform",
+            "required": false,
+            "schema": {
+              "default": "web",
+              "enum": [
+                "web",
+                "android",
+                "ios"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "example": "zh-CN",
+            "in": "header",
+            "name": "X-System-Lang-Code",
+            "required": false,
+            "schema": {
+              "default": "zh-CN",
+              "type": "string"
+            }
+          },
+          {
+            "example": "Windows",
+            "in": "header",
+            "name": "X-System-Version",
+            "required": false,
+            "schema": {
+              "default": "Windows",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "codeType": "2",
+                "number": "test@example.com"
+              },
+              "schema": {
+                "example": {
+                  "codeType": "2",
+                  "number": "test@example.com"
+                },
+                "properties": {
+                  "codeType": {
+                    "description": "业务场景，传 JSON 字符串，\"1\"=登录，\"2\"=注册",
+                    "enum": [
+                      "1",
+                      "2"
+                    ],
+                    "example": "2",
+                    "type": "string"
+                  },
+                  "number": {
+                    "description": "手机号（建议带国家码）或邮箱地址",
+                    "example": "test@example.com",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "number",
+                  "codeType"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "data": {
+                    "codeType": "2",
+                    "expiresAt": 0,
+                    "nextType": "",
+                    "phoneCode": "01234",
+                    "sentType": "4",
+                    "timeOut": 60
+                  },
+                  "msg": "SUCCESS"
+                },
+                "schema": {
+                  "example": {
+                    "code": 200,
+                    "data": {
+                      "codeType": "2",
+                      "expiresAt": 0,
+                      "nextType": "",
+                      "phoneCode": "01234",
+                      "sentType": "4",
+                      "timeOut": 60
+                    },
+                    "msg": "SUCCESS"
+                  },
+                  "properties": {
+                    "code": {
+                      "description": "业务成功码",
+                      "enum": [
+                        200
+                      ],
+                      "example": 200,
+                      "format": "int32",
+                      "type": "integer"
+                    },
+                    "data": {
+                      "example": {
+                        "codeType": "2",
+                        "expiresAt": 0,
+                        "nextType": "",
+                        "phoneCode": "01234",
+                        "sentType": "4",
+                        "timeOut": 60
+                      },
+                      "properties": {
+                        "codeType": {
+                          "description": "业务场景，\"1\"=登录，\"2\"=注册",
+                          "enum": [
+                            "1",
+                            "2"
+                          ],
+                          "example": "2",
+                          "type": "string"
+                        },
+                        "expiresAt": {
+                          "description": "验证码过期时间（Unix 秒），当前未赋值，返回 0",
+                          "example": 0,
+                          "format": "int64",
+                          "type": "integer"
+                        },
+                        "nextType": {
+                          "description": "预留字段，当前返回空字符串",
+                          "example": "",
+                          "type": "string"
+                        },
+                        "phoneCode": {
+                          "description": "当前返回的五位明文验证码，敏感字段，上线前应移除",
+                          "example": "01234",
+                          "type": "string"
+                        },
+                        "sentType": {
+                          "description": "发送渠道，\"4\"=短信或邮件，\"5\"=APP",
+                          "enum": [
+                            "4",
+                            "5"
+                          ],
+                          "example": "4",
+                          "type": "string"
+                        },
+                        "timeOut": {
+                          "description": "客户端建议等待秒数，当前为 60，倒计时结束后仍可能复用已有验证码",
+                          "example": 60,
+                          "format": "int64",
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "phoneCode",
+                        "sentType",
+                        "codeType",
+                        "nextType",
+                        "timeOut",
+                        "expiresAt"
+                      ],
+                      "type": "object"
+                    },
+                    "msg": {
+                      "description": "业务提示信息",
+                      "example": "SUCCESS",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "msg",
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "成功"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 500001,
+                  "data": null,
+                  "msg": "服务器内部错误"
+                }
+              }
+            },
+            "description": "业务错误示例，实际响应以网关为准"
+          }
+        },
+        "security": [],
+        "summary": "发送登录或注册验证码",
+        "tags": [
+          "认证管理"
+        ]
+      }
+    },
+    "/api/v1/im/userSig/refresh": {
+      "post": {
+        "operationId": "RefreshImUserSig",
+        "parameters": [
+          {
+            "example": "1.0.0",
+            "in": "header",
+            "name": "X-App-Version",
+            "required": false,
+            "schema": {
+              "default": "1.0.0",
+              "type": "string"
+            }
+          },
+          {
+            "example": "PC",
+            "in": "header",
+            "name": "X-Device-Model",
+            "required": false,
+            "schema": {
+              "default": "PC",
+              "type": "string"
+            }
+          },
+          {
+            "example": "zh-CN",
+            "in": "header",
+            "name": "X-Lang-Code",
+            "required": false,
+            "schema": {
+              "default": "zh-CN",
+              "type": "string"
+            }
+          },
+          {
+            "example": "zh-CN",
+            "in": "header",
+            "name": "X-Lang-Pack",
+            "required": false,
+            "schema": {
+              "default": "zh-CN",
+              "type": "string"
+            }
+          },
+          {
+            "example": "web",
+            "in": "header",
+            "name": "X-Platform",
+            "required": false,
+            "schema": {
+              "default": "web",
+              "enum": [
+                "web",
+                "android",
+                "ios"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "example": "zh-CN",
+            "in": "header",
+            "name": "X-System-Lang-Code",
+            "required": false,
+            "schema": {
+              "default": "zh-CN",
+              "type": "string"
+            }
+          },
+          {
+            "example": "Windows",
+            "in": "header",
+            "name": "X-System-Version",
+            "required": false,
+            "schema": {
+              "default": "Windows",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "data": {
+                    "imEnabled": true,
+                    "imSdkAppId": 100001,
+                    "imUserId": "10001",
+                    "imUserSig": "example_signature",
+                    "imUserSigExpireAt": 1800000000
+                  },
+                  "msg": "SUCCESS"
+                },
+                "schema": {
+                  "example": {
+                    "code": 200,
+                    "data": {
+                      "imEnabled": true,
+                      "imSdkAppId": 100001,
+                      "imUserId": "10001",
+                      "imUserSig": "example_signature",
+                      "imUserSigExpireAt": 1800000000
+                    },
+                    "msg": "SUCCESS"
+                  },
+                  "properties": {
+                    "code": {
+                      "description": "业务成功码",
+                      "enum": [
+                        200
+                      ],
+                      "example": 200,
+                      "format": "int32",
+                      "type": "integer"
+                    },
+                    "data": {
+                      "example": {
+                        "imEnabled": true,
+                        "imSdkAppId": 100001,
+                        "imUserId": "10001",
+                        "imUserSig": "example_signature",
+                        "imUserSigExpireAt": 1800000000
+                      },
+                      "properties": {
+                        "imEnabled": {
+                          "description": "IM 是否启用；当前网关恒返回 true",
+                          "example": true,
+                          "type": "boolean"
+                        },
+                        "imSdkAppId": {
+                          "description": "腾讯 IM 应用的 SDKAppID",
+                          "example": 100001,
+                          "format": "int64",
+                          "type": "integer"
+                        },
+                        "imUserId": {
+                          "description": "当前用户在腾讯 IM 中的账号标识",
+                          "example": "10001",
+                          "type": "string"
+                        },
+                        "imUserSig": {
+                          "description": "当前 IM 账号的登录签名，仅供 IM SDK 登录使用",
+                          "example": "example_signature",
+                          "type": "string"
+                        },
+                        "imUserSigExpireAt": {
+                          "description": "凭证过期时间，Unix 秒",
+                          "example": 1800000000,
+                          "format": "int64",
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "imEnabled",
+                        "imSdkAppId",
+                        "imUserId",
+                        "imUserSig",
+                        "imUserSigExpireAt"
+                      ],
+                      "type": "object"
+                    },
+                    "msg": {
+                      "description": "业务提示信息",
+                      "example": "SUCCESS",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "msg",
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "成功"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 500001,
+                  "data": null,
+                  "msg": "服务器内部错误"
+                }
+              }
+            },
+            "description": "业务错误示例，实际响应以网关为准"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "summary": "刷新腾讯 IM 登录凭证",
+        "tags": [
+          "IM 管理"
+        ]
+      }
+    }
+  },
+  "servers": [
+    {
+      "description": "本地环境",
+      "url": "http://127.0.0.1:8888"
+    },
+    {
+      "description": "预发布环境",
+      "url": "https://pre-api.example.com"
+    },
+    {
+      "description": "生产环境",
+      "url": "https://api.example.com"
+    },
+    {
+      "description": "测试环境",
+      "url": "https://test-api.example.com"
+    }
+  ]
+}

@@ -5,6 +5,7 @@ import (
 	"math/rand"
 )
 
+// MakeRandomUsername 用用户 ID 和随机数生成以 qy_ 开头的默认昵称。
 func (b *BaseSvc) MakeRandomUsername(userId int64) string {
 	//00 10000003 000
 	//前2位随机 中间8位userId 后3位随机数

@@ -21,6 +21,7 @@ const (
 	DeviceMaxEmailLimit BaseConfigCode = "DeviceMaxEmailLimit" //相同设备每日发送邮件数量
 )
 
+// Init 加载基础配置，成功后在后台再加载一次。
 func Init(db *gorm.DB) error {
 	err := initBaseConfig(db)
 	if err != nil {
@@ -32,6 +33,7 @@ func Init(db *gorm.DB) error {
 	return nil
 }
 
+// initBaseConfig 从数据库读取基础配置，按配置编码更新内存中的配置表。
 func initBaseConfig(db *gorm.DB) error {
 	var configs []*ConfigBaseDao
 	nodeConfigs := map[string]*baseConfigValue{}
@@ -65,9 +67,12 @@ type baseConfigValue struct {
 	Kind string      `json:"kind"`
 }
 
+// ValToString 读取字符串类型的配置值。
 func (c *baseConfigValue) ValToString() string {
 	return c.Val.(string)
 }
+
+// ValToInt32 将数值配置转成 int32，类型不匹配时返回 0。
 func (c *baseConfigValue) ValToInt32() int32 {
 	log.Infof("值：%v，类型：%T", c.Val, c.Val)
 	n, ok := c.Val.(float64)
@@ -76,12 +81,16 @@ func (c *baseConfigValue) ValToInt32() int32 {
 	}
 	return int32(n)
 }
+
+// ValToBool 判断配置的 Kind 是否为 "1"。
 func (c *baseConfigValue) ValToBool() bool {
 	if c.Kind == "1" {
 		return true
 	}
 	return false
 }
+
+// KindValToInt32 按配置指定的时间单位将数值换算成秒。
 func (c *baseConfigValue) KindValToInt32() int32 {
 	//kind类型 1=秒 2=分 3=时
 	n := c.Val.(float64)
@@ -102,6 +111,7 @@ type ConfigBaseDao struct {
 	Value string `gorm:"column:val;"`
 }
 
+// TableName 返回基础配置表名。
 func (ConfigBaseDao) TableName() string {
 	return "config_base"
 }
