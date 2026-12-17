@@ -44,14 +44,17 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 	)
 
 	server.AddRoutes(
-		[]rest.Route{
-			{
-				// 刷新腾讯 IM 登录凭证
-				Method:  http.MethodPost,
-				Path:    "/userSig/refresh",
-				Handler: auth.RefreshImUserSigHandler(serverCtx),
-			},
-		},
+		rest.WithMiddlewares(
+			[]rest.Middleware{serverCtx.AuthMiddleware},
+			[]rest.Route{
+				{
+					// 刷新腾讯 IM 登录凭证
+					Method:  http.MethodPost,
+					Path:    "/userSig/refresh",
+					Handler: auth.RefreshImUserSigHandler(serverCtx),
+				},
+			}...,
+		),
 		rest.WithPrefix("/api/v1/im"),
 	)
 }

@@ -77,6 +77,7 @@ service main-api {
 @server (
     group: auth
     prefix: /api/v1/im
+    middleware: AuthMiddleware
 )
 service main-api {
     @doc "刷新腾讯 IM 登录凭证"

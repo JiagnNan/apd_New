@@ -31,6 +31,7 @@ type Mdata struct {
 	TokenHash      string `json:"tokenHash"`
 	TokenExpiresAt int64  `json:"tokenExpiresAt"`
 	UserAgent      string `json:"userAgent"`
+	SessionId      string `json:"sessionId"`
 }
 
 // 将 Mdata 写入当前进程内的 context。

@@ -24,6 +24,7 @@ const (
 	Auth_SendCode_FullMethodName         = "/auth.auth/SendCode"
 	Auth_RefreshImUserSig_FullMethodName = "/auth.auth/RefreshImUserSig"
 	Auth_RefreshToken_FullMethodName     = "/auth.auth/RefreshToken"
+	Auth_CheckAccessToken_FullMethodName = "/auth.auth/CheckAccessToken"
 )
 
 // AuthClient is the client API for Auth service.
@@ -35,6 +36,7 @@ type AuthClient interface {
 	SendCode(ctx context.Context, in *SendCodeReq, opts ...grpc.CallOption) (*SendCodeResp, error)
 	RefreshImUserSig(ctx context.Context, in *ImUserSigReq, opts ...grpc.CallOption) (*ImUserSigResp, error)
 	RefreshToken(ctx context.Context, in *RefreshTokenReq, opts ...grpc.CallOption) (*TokenResp, error)
+	CheckAccessToken(ctx context.Context, in *CheckAccessTokenReq, opts ...grpc.CallOption) (*CheckAccessTokenResp, error)
 }
 
 type authClient struct {
@@ -95,6 +97,16 @@ func (c *authClient) RefreshToken(ctx context.Context, in *RefreshTokenReq, opts
 	return out, nil
 }
 
+func (c *authClient) CheckAccessToken(ctx context.Context, in *CheckAccessTokenReq, opts ...grpc.CallOption) (*CheckAccessTokenResp, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CheckAccessTokenResp)
+	err := c.cc.Invoke(ctx, Auth_CheckAccessToken_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // AuthServer is the server API for Auth service.
 // All implementations must embed UnimplementedAuthServer
 // for forward compatibility.
@@ -104,6 +116,7 @@ type AuthServer interface {
 	SendCode(context.Context, *SendCodeReq) (*SendCodeResp, error)
 	RefreshImUserSig(context.Context, *ImUserSigReq) (*ImUserSigResp, error)
 	RefreshToken(context.Context, *RefreshTokenReq) (*TokenResp, error)
+	CheckAccessToken(context.Context, *CheckAccessTokenReq) (*CheckAccessTokenResp, error)
 	mustEmbedUnimplementedAuthServer()
 }
 
@@ -128,6 +141,9 @@ func (UnimplementedAuthServer) RefreshImUserSig(context.Context, *ImUserSigReq) 
 }
 func (UnimplementedAuthServer) RefreshToken(context.Context, *RefreshTokenReq) (*TokenResp, error) {
 	return nil, status.Error(codes.Unimplemented, "method RefreshToken not implemented")
+}
+func (UnimplementedAuthServer) CheckAccessToken(context.Context, *CheckAccessTokenReq) (*CheckAccessTokenResp, error) {
+	return nil, status.Error(codes.Unimplemented, "method CheckAccessToken not implemented")
 }
 func (UnimplementedAuthServer) mustEmbedUnimplementedAuthServer() {}
 func (UnimplementedAuthServer) testEmbeddedByValue()              {}
@@ -240,6 +256,24 @@ func _Auth_RefreshToken_Handler(srv interface{}, ctx context.Context, dec func(i
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Auth_CheckAccessToken_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CheckAccessTokenReq)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthServer).CheckAccessToken(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Auth_CheckAccessToken_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthServer).CheckAccessToken(ctx, req.(*CheckAccessTokenReq))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // Auth_ServiceDesc is the grpc.ServiceDesc for Auth service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -266,6 +300,10 @@ var Auth_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "RefreshToken",
 			Handler:    _Auth_RefreshToken_Handler,
+		},
+		{
+			MethodName: "CheckAccessToken",
+			Handler:    _Auth_CheckAccessToken_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

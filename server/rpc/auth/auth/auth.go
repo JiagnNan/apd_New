@@ -14,14 +14,16 @@ import (
 )
 
 type (
-	ImUserSigReq    = authpb.ImUserSigReq
-	ImUserSigResp   = authpb.ImUserSigResp
-	NumberLoginReq  = authpb.NumberLoginReq
-	RefreshTokenReq = authpb.RefreshTokenReq
-	RegisterReq     = authpb.RegisterReq
-	SendCodeReq     = authpb.SendCodeReq
-	SendCodeResp    = authpb.SendCodeResp
-	TokenResp       = authpb.TokenResp
+	CheckAccessTokenReq  = authpb.CheckAccessTokenReq
+	CheckAccessTokenResp = authpb.CheckAccessTokenResp
+	ImUserSigReq         = authpb.ImUserSigReq
+	ImUserSigResp        = authpb.ImUserSigResp
+	NumberLoginReq       = authpb.NumberLoginReq
+	RefreshTokenReq      = authpb.RefreshTokenReq
+	RegisterReq          = authpb.RegisterReq
+	SendCodeReq          = authpb.SendCodeReq
+	SendCodeResp         = authpb.SendCodeResp
+	TokenResp            = authpb.TokenResp
 
 	Auth interface {
 		NumberLogin(ctx context.Context, in *NumberLoginReq, opts ...grpc.CallOption) (*TokenResp, error)
@@ -29,6 +31,7 @@ type (
 		SendCode(ctx context.Context, in *SendCodeReq, opts ...grpc.CallOption) (*SendCodeResp, error)
 		RefreshImUserSig(ctx context.Context, in *ImUserSigReq, opts ...grpc.CallOption) (*ImUserSigResp, error)
 		RefreshToken(ctx context.Context, in *RefreshTokenReq, opts ...grpc.CallOption) (*TokenResp, error)
+		CheckAccessToken(ctx context.Context, in *CheckAccessTokenReq, opts ...grpc.CallOption) (*CheckAccessTokenResp, error)
 	}
 
 	defaultAuth struct {
@@ -65,4 +68,9 @@ func (m *defaultAuth) RefreshImUserSig(ctx context.Context, in *ImUserSigReq, op
 func (m *defaultAuth) RefreshToken(ctx context.Context, in *RefreshTokenReq, opts ...grpc.CallOption) (*TokenResp, error) {
 	client := authpb.NewAuthClient(m.cli.Conn())
 	return client.RefreshToken(ctx, in, opts...)
+}
+
+func (m *defaultAuth) CheckAccessToken(ctx context.Context, in *CheckAccessTokenReq, opts ...grpc.CallOption) (*CheckAccessTokenResp, error) {
+	client := authpb.NewAuthClient(m.cli.Conn())
+	return client.CheckAccessToken(ctx, in, opts...)
 }

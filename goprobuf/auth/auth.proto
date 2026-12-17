@@ -49,10 +49,22 @@ message RefreshTokenReq {
   string refreshToken = 1;
 }
 
+message CheckAccessTokenReq {}
+
+message CheckAccessTokenResp {
+  int64 userId = 1;
+  string platform = 2;
+  string sessionId = 3;
+  string jti = 4;
+  int64 tokenExpiresAt = 5;
+}
+
 service auth {
   rpc NumberLogin(NumberLoginReq) returns (TokenResp);
   rpc Register(RegisterReq) returns (TokenResp);
   rpc SendCode(SendCodeReq) returns (SendCodeResp);
   rpc RefreshImUserSig(ImUserSigReq) returns (ImUserSigResp);
   rpc RefreshToken(RefreshTokenReq) returns (TokenResp);
+  rpc CheckAccessToken(CheckAccessTokenReq)
+      returns (CheckAccessTokenResp);
 }

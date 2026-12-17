@@ -17,7 +17,7 @@ type NumberLoginReq struct {
 }
 
 type RefreshTokenReq struct {
-	RefreshToken string `json:"refreshToken"` // 刷新会话使用的凭证，按环境单独保存
+	RefreshToken string `json:"refreshToken"` // 仅可成功使用一次，无需携带 AccessToken
 }
 
 type RegisterReq struct {

@@ -47,3 +47,8 @@ func (s *AuthServer) RefreshToken(ctx context.Context, in *authpb.RefreshTokenRe
 	l := logic.NewRefreshTokenLogic(ctx, s.svcCtx)
 	return l.RefreshToken(in)
 }
+
+func (s *AuthServer) CheckAccessToken(ctx context.Context, in *authpb.CheckAccessTokenReq) (*authpb.CheckAccessTokenResp, error) {
+	l := logic.NewCheckAccessTokenLogic(ctx, s.svcCtx)
+	return l.CheckAccessToken(in)
+}
