@@ -89,3 +89,14 @@ CREATE TABLE verify_token_used (
     KEY idx_user_id (user_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
 COMMENT='验证凭证消费记录表';
+
+CREATE TABLE user_password (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '自增ID',
+    user_id BIGINT NOT NULL COMMENT '用户ID',
+    password_hash varchar(255) NOT NULL COMMENT '密码哈希',
+    deleted TINYINT UNSIGNED NOT NULL DEFAULT 0 COMMENT '是否删除:0-未删除,1-已删除',
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    UNIQUE KEY uk_user_id (user_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+COMMENT='用户密码表';
