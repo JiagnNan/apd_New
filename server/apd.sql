@@ -68,7 +68,7 @@ CREATE TABLE `auth_login` (
     platform VARCHAR(16) NOT NULL DEFAULT 'unknown' COMMENT 'Device platform: unknown, android, ios, web',
     language VARCHAR(16) NOT NULL DEFAULT '' COMMENT '语言代码:如zh-CN,en-US,vi-VN',
     login_type TINYINT UNSIGNED NOT NULL DEFAULT 0 COMMENT '登录方式:0-未知,1-密码,2-手机验证码,3-邮箱验证码',
-    action_type TINYINT UNSIGNED NOT NULL DEFAULT 1 COMMENT '操作类型:1-登录,2-登出',
+    action_type TINYINT UNSIGNED NOT NULL DEFAULT 1 COMMENT '操作类型:1-登录,2-注册,3-登出',
     action_time BIGINT NOT NULL DEFAULT 0 COMMENT 'Action time (Unix seconds)',
     country_code VARCHAR(16) NOT NULL DEFAULT '0' COMMENT 'Country calling code',
     deleted TINYINT UNSIGNED NOT NULL DEFAULT 0 COMMENT '是否删除:0-未删除,1-已删除',

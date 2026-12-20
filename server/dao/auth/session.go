@@ -56,6 +56,32 @@ func (d *SessionDao) SaveSession(ctx context.Context, userId int64, platform str
 	return d.redisClient.Set(ctx, key, b, t)
 }
 
+func (d *SessionDao) DeleteSession(ctx context.Context, userId int64, platform, sessionId, tokenHash string) (bool, error) {
+	key := rediskey.AuthSession(userId, platform)
+	ok, err := d.deleteSessions(ctx, []string{key}, sessionId, tokenHash)
+	if err != nil {
+		return false, err
+	}
+	return ok, nil
+}
+
+func (d *SessionDao) DeleteAllSession(ctx context.Context, userId int64, platform, sessionId, tokenHash string) (bool, error) {
+	keys := []string{
+		rediskey.AuthSession(userId, platform),
+	}
+
+	for _, p := range []string{"web", "android", "ios"} {
+		if p != platform {
+			keys = append(keys, rediskey.AuthSession(userId, p))
+		}
+	}
+	ok, err := d.deleteSessions(ctx, keys, sessionId, tokenHash)
+	if err != nil {
+		return false, err
+	}
+	return ok, nil
+}
+
 // RotateSession 只替换当前会话的两个哈希。同一个旧凭证只能成功一次，
 // 刷新过程中发生的重新登录或退出也不能被旧会话覆盖。
 func (d *SessionDao) RotateSession(ctx context.Context, userID int64, platform, oldRefreshHash string, next Session) (bool, error) {
@@ -114,4 +140,52 @@ func (d *SessionDao) GetVerifyToken(ctx context.Context, tokenHash string) (*mod
 // DeleteVerifyToken 在业务事务提交后清理 Redis 中的验证凭证。
 func (d *SessionDao) DeleteVerifyToken(ctx context.Context, tokenHash string) error {
 	return d.redisClient.Del(ctx, rediskey.VerifyToken(tokenHash))
+}
+
+// deleteSessions 原子校验当前会话，并删除指定平台的会话。
+func (d *SessionDao) deleteSessions(
+	ctx context.Context,
+	keys []string,
+	sessionId, tokenHash string,
+) (bool, error) {
+
+	const script = `
+-- 1. 获取当前平台的会话
+local raw = redis.call('GET', KEYS[1])
+
+-- 2. 判断会话是否存在、是否还有有效期
+if not raw or redis.call('PTTL', KEYS[1]) <= 0 then
+    return 0
+end
+
+-- 3. 将 JSON 字符串转换为 Lua 表
+local current = cjson.decode(raw)
+
+-- 4. 比较会话 ID 和 AccessToken 哈希
+if current.sid ~= ARGV[1] or current.accessHash ~= ARGV[2] then
+    return 0
+end
+
+-- 5. 删除传入的所有会话 Key
+return redis.call('DEL', unpack(KEYS))
+`
+
+	result, err := d.redisClient.Eval(
+		ctx,
+		script,
+		keys,
+		sessionId,
+		tokenHash,
+	)
+
+	if err != nil {
+		return false, err
+	}
+
+	count, ok := result.(int64)
+	if !ok {
+		return false, errors.New("unexpected logout script result")
+	}
+
+	return count > 0, nil
 }

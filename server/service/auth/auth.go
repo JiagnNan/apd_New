@@ -214,3 +214,26 @@ func (s *AuthSvc) ValidateVerifyToken(ctx context.Context, userId int64, verifyT
 	}
 	return info, tokenHash, nil
 }
+
+func (s *AuthSvc) Logout(ctx context.Context, userId int64, platform, sessionId, tokenHash, countryCode string, isAll bool) error {
+	var err error
+	var ok bool
+	if isAll {
+		ok, err = s.sessionDao.DeleteAllSession(ctx, userId, platform, sessionId, tokenHash)
+	} else {
+		ok, err = s.sessionDao.DeleteSession(ctx, userId, platform, sessionId, tokenHash)
+	}
+	if err != nil {
+		return errorx.ERR_SERVER_INTERNAL
+	}
+	if !ok {
+		return errorx.ERR_SESSION_REVOKED
+	}
+	err = s.Login(ctx, userId, phone.ActionTypeLogout, model.LoginTypeUnknown, countryCode)
+	if err != nil {
+		log.Errorx(ctx,
+			"登出记录写入失败，userId=%d, platform=%s, isAll=%t, err=%v",
+			userId, platform, isAll, err)
+	}
+	return nil
+}
