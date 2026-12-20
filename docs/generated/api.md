@@ -51,6 +51,42 @@ POST /api/v1/auth/login · 公开
 - data.refreshTokenExpireAt (integer) 刷新 Token 过期时间，Unix 秒
 - msg (string) 业务提示信息
 
+## 认证管理 · 退出登录
+
+POST /api/v1/auth/logout · Bearer Token
+
+- header X-App-Version（必填 false）
+- header X-Device-Model（必填 false）
+- header X-Lang-Code（必填 false）
+- header X-Lang-Pack（必填 false）
+- header X-Platform（必填 false）
+- header X-System-Lang-Code（必填 false）
+- header X-System-Version（必填 false）
+
+### 请求示例（application/json）
+
+~~~json
+{
+  "isAll": false
+}
+~~~
+
+- isAll (boolean) false=当前设备退出，true=全部设备退出
+
+### 响应示例（application/json）
+
+~~~json
+{
+  "code": 200,
+  "data": {},
+  "msg": "SUCCESS"
+}
+~~~
+
+- code (integer) 业务成功码
+- data (object)
+- msg (string) 业务提示信息
+
 ## 认证管理 · 刷新登录凭证
 
 POST /api/v1/auth/refreshToken · 公开
@@ -147,7 +183,7 @@ POST /api/v1/auth/register · 公开
 - data.refreshTokenExpireAt (integer) 刷新 Token 过期时间，Unix 秒
 - msg (string) 业务提示信息
 
-## 认证管理 · 发送登录或注册验证码
+## 认证管理 · 发送验证码
 
 POST /api/v1/auth/sendCode · 公开
 
@@ -168,7 +204,7 @@ POST /api/v1/auth/sendCode · 公开
 }
 ~~~
 
-- codeType (string) 业务场景，传 JSON 字符串，"1"=登录，"2"=注册
+- codeType (string) 用途字符串，"1"=登录，"2"=注册，"3"=换绑手机号，"4"=换绑邮箱，"5"=设置密码，"6"=修改密码，"7"=忘记密码
 - number (string) 手机号（建议带国家码）或邮箱地址
 
 ### 响应示例（application/json）
@@ -190,12 +226,57 @@ POST /api/v1/auth/sendCode · 公开
 
 - code (integer) 业务成功码
 - data (object)
-- data.codeType (string) 业务场景，"1"=登录，"2"=注册
+- data.codeType (string) 与发码请求一致的用途字符串，调用 verifyToken 时将对应值转为整数（仅 3 至 6）
 - data.expiresAt (integer) 验证码过期时间（Unix 秒），当前未赋值，返回 0
 - data.nextType (string) 预留字段，当前返回空字符串
 - data.phoneCode (string) 当前返回的五位明文验证码，敏感字段，上线前应移除
 - data.sentType (string) 发送渠道，"4"=短信或邮件，"5"=APP
 - data.timeOut (integer) 客户端建议等待秒数，当前为 60，倒计时结束后仍可能复用已有验证码
+- msg (string) 业务提示信息
+
+## 认证管理 · 校验验证码并签发验证凭证
+
+POST /api/v1/auth/verifyToken · Bearer Token
+
+- header X-App-Version（必填 false）
+- header X-Device-Model（必填 false）
+- header X-Lang-Code（必填 false）
+- header X-Lang-Pack（必填 false）
+- header X-Platform（必填 false）
+- header X-System-Lang-Code（必填 false）
+- header X-System-Version（必填 false）
+
+### 请求示例（application/json）
+
+~~~json
+{
+  "code": "01234",
+  "codeType": 4,
+  "number": "test@example.com"
+}
+~~~
+
+- code (string) 对应账号和用途的五位验证码，按字符串传递，保留前导零
+- codeType (integer) 用途整数，3=换绑手机号，4=换绑邮箱，5=设置密码，6=修改密码。密码操作可验证已绑定的手机号或邮箱
+- number (string) 与发码时一致的已绑定手机号（含国家码）或邮箱。换绑时填写旧号码或旧邮箱
+
+### 响应示例（application/json）
+
+~~~json
+{
+  "code": 200,
+  "data": {
+    "expiresAt": 1800000300,
+    "verifyToken": "example_verify_token"
+  },
+  "msg": "SUCCESS"
+}
+~~~
+
+- code (integer) 业务成功码
+- data (object)
+- data.expiresAt (integer) 凭证过期时间（Unix 秒），到期后需重新获取验证码并校验
+- data.verifyToken (string) 一次性验证凭证，有效期 5 分钟。后续同用途操作通过请求体传入，登录鉴权仍使用 accessToken
 - msg (string) 业务提示信息
 
 ## IM 管理 · 刷新腾讯 IM 登录凭证

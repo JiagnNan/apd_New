@@ -50,6 +50,11 @@
 |100080|StatusBadRequest|ERR_SENDCODE_OVERRUN|验证码发送次数超出限制|
 |100081|StatusBadRequest|ERR_SMS_ERROR_TO_EMAIL|短信发送失败，请改用邮箱验证|
 |100082|StatusBadRequest|ERR_RAND_PHONE_CODE_INVALID|验证码生成失败|
+|100083|StatusBadRequest|ERR_VERIFY_PURPOSE_INVALID|当前操作不支持此验证码用途|
+|100084|StatusBadRequest|ERR_VERIFY_CONTACT_TYPE|联系方式类型与验证码用途不匹配|
+|100085|StatusBadRequest|ERR_VERIFY_CONTACT_MISMATCH|请输入当前账号已绑定的手机号或邮箱|
+|100086|StatusBadRequest|ERR_VERIFY_CODE_OWNER|验证码与当前账号不匹配，请重新获取|
+|100087|StatusForbidden|ERR_ACCOUNT_BANNED|账号已被封禁|
 |200001|StatusConflict|ERR_FRIEND_ALREADY_EXISTS|对方已是你的好友|
 |200002|StatusNotFound|ERR_FRIEND_APPLY_NOT_FOUND|好友申请不存在|
 |200003|StatusConflict|ERR_FOLLOW_ALREADY_EXISTS|你已关注该用户|

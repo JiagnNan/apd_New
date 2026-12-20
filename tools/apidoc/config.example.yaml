@@ -43,6 +43,10 @@ examples:
   number: test@example.com
   code: "01234"
   codeType: "2"
+  LogoutReq.isAll: false
+  VerifyTokenReq.codeType: 4
+  VerifyTokenResp.verifyToken: example_verify_token
+  VerifyTokenResp.expiresAt: 1800000300
   phoneCode: "01234"
   sentType: "4"
   nextType: ""
@@ -59,6 +63,7 @@ examples:
   imUserSig: example_signature
   imUserSigExpireAt: 1800000000
 enums:
-  SendCodeReq.codeType: ["1", "2"]
-  SendCodeResp.codeType: ["1", "2"]
+  SendCodeReq.codeType: ["1", "2", "3", "4", "5", "6", "7"]
+  SendCodeResp.codeType: ["1", "2", "3", "4", "5", "6", "7"]
+  VerifyTokenReq.codeType: [3, 4, 5, 6]
   SendCodeResp.sentType: ["4", "5"]

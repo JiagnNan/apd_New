@@ -248,6 +248,183 @@
         ]
       }
     },
+    "/api/v1/auth/logout": {
+      "post": {
+        "operationId": "Logout",
+        "parameters": [
+          {
+            "example": "1.0.0",
+            "in": "header",
+            "name": "X-App-Version",
+            "required": false,
+            "schema": {
+              "default": "1.0.0",
+              "type": "string"
+            }
+          },
+          {
+            "example": "PC",
+            "in": "header",
+            "name": "X-Device-Model",
+            "required": false,
+            "schema": {
+              "default": "PC",
+              "type": "string"
+            }
+          },
+          {
+            "example": "zh-CN",
+            "in": "header",
+            "name": "X-Lang-Code",
+            "required": false,
+            "schema": {
+              "default": "zh-CN",
+              "type": "string"
+            }
+          },
+          {
+            "example": "zh-CN",
+            "in": "header",
+            "name": "X-Lang-Pack",
+            "required": false,
+            "schema": {
+              "default": "zh-CN",
+              "type": "string"
+            }
+          },
+          {
+            "example": "web",
+            "in": "header",
+            "name": "X-Platform",
+            "required": false,
+            "schema": {
+              "default": "web",
+              "enum": [
+                "web",
+                "android",
+                "ios"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "example": "zh-CN",
+            "in": "header",
+            "name": "X-System-Lang-Code",
+            "required": false,
+            "schema": {
+              "default": "zh-CN",
+              "type": "string"
+            }
+          },
+          {
+            "example": "Windows",
+            "in": "header",
+            "name": "X-System-Version",
+            "required": false,
+            "schema": {
+              "default": "Windows",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "isAll": false
+              },
+              "schema": {
+                "example": {
+                  "isAll": false
+                },
+                "properties": {
+                  "isAll": {
+                    "description": "false=当前设备退出，true=全部设备退出",
+                    "example": false,
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "isAll"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "data": {},
+                  "msg": "SUCCESS"
+                },
+                "schema": {
+                  "example": {
+                    "code": 200,
+                    "data": {},
+                    "msg": "SUCCESS"
+                  },
+                  "properties": {
+                    "code": {
+                      "description": "业务成功码",
+                      "enum": [
+                        200
+                      ],
+                      "example": 200,
+                      "format": "int32",
+                      "type": "integer"
+                    },
+                    "data": {
+                      "example": {},
+                      "properties": {},
+                      "type": "object"
+                    },
+                    "msg": {
+                      "description": "业务提示信息",
+                      "example": "SUCCESS",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "msg",
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "成功"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 500001,
+                  "data": null,
+                  "msg": "服务器内部错误"
+                }
+              }
+            },
+            "description": "业务错误示例，实际响应以网关为准"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "summary": "退出登录",
+        "tags": [
+          "认证管理"
+        ]
+      }
+    },
     "/api/v1/auth/refreshToken": {
       "post": {
         "operationId": "RefreshToken",
@@ -710,6 +887,7 @@
     },
     "/api/v1/auth/sendCode": {
       "post": {
+        "description": "按账号和用途申请验证码。校验已绑定邮箱时传字符串 codeType=4，随后调用 verifyToken 时传整数 4。当前手机短信通道待接入。",
         "operationId": "SendCode",
         "parameters": [
           {
@@ -802,10 +980,15 @@
                 },
                 "properties": {
                   "codeType": {
-                    "description": "业务场景，传 JSON 字符串，\"1\"=登录，\"2\"=注册",
+                    "description": "用途字符串，\"1\"=登录，\"2\"=注册，\"3\"=换绑手机号，\"4\"=换绑邮箱，\"5\"=设置密码，\"6\"=修改密码，\"7\"=忘记密码",
                     "enum": [
                       "1",
-                      "2"
+                      "2",
+                      "3",
+                      "4",
+                      "5",
+                      "6",
+                      "7"
                     ],
                     "example": "2",
                     "type": "string"
@@ -876,10 +1059,15 @@
                       },
                       "properties": {
                         "codeType": {
-                          "description": "业务场景，\"1\"=登录，\"2\"=注册",
+                          "description": "与发码请求一致的用途字符串，调用 verifyToken 时将对应值转为整数（仅 3 至 6）",
                           "enum": [
                             "1",
-                            "2"
+                            "2",
+                            "3",
+                            "4",
+                            "5",
+                            "6",
+                            "7"
                           ],
                           "example": "2",
                           "type": "string"
@@ -957,7 +1145,233 @@
           }
         },
         "security": [],
-        "summary": "发送登录或注册验证码",
+        "summary": "发送验证码",
+        "tags": [
+          "认证管理"
+        ]
+      }
+    },
+    "/api/v1/auth/verifyToken": {
+      "post": {
+        "description": "请求头携带 Authorization: Bearer \u003caccessToken\u003e。先对已绑定的联系方式调用 sendCode，再提交同一账号、验证码和对应的整数用途。成功后验证码已消费，请在 5 分钟内使用 data.verifyToken 完成对应操作。",
+        "operationId": "VerifyToken",
+        "parameters": [
+          {
+            "example": "1.0.0",
+            "in": "header",
+            "name": "X-App-Version",
+            "required": false,
+            "schema": {
+              "default": "1.0.0",
+              "type": "string"
+            }
+          },
+          {
+            "example": "PC",
+            "in": "header",
+            "name": "X-Device-Model",
+            "required": false,
+            "schema": {
+              "default": "PC",
+              "type": "string"
+            }
+          },
+          {
+            "example": "zh-CN",
+            "in": "header",
+            "name": "X-Lang-Code",
+            "required": false,
+            "schema": {
+              "default": "zh-CN",
+              "type": "string"
+            }
+          },
+          {
+            "example": "zh-CN",
+            "in": "header",
+            "name": "X-Lang-Pack",
+            "required": false,
+            "schema": {
+              "default": "zh-CN",
+              "type": "string"
+            }
+          },
+          {
+            "example": "web",
+            "in": "header",
+            "name": "X-Platform",
+            "required": false,
+            "schema": {
+              "default": "web",
+              "enum": [
+                "web",
+                "android",
+                "ios"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "example": "zh-CN",
+            "in": "header",
+            "name": "X-System-Lang-Code",
+            "required": false,
+            "schema": {
+              "default": "zh-CN",
+              "type": "string"
+            }
+          },
+          {
+            "example": "Windows",
+            "in": "header",
+            "name": "X-System-Version",
+            "required": false,
+            "schema": {
+              "default": "Windows",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "code": "01234",
+                "codeType": 4,
+                "number": "test@example.com"
+              },
+              "schema": {
+                "example": {
+                  "code": "01234",
+                  "codeType": 4,
+                  "number": "test@example.com"
+                },
+                "properties": {
+                  "code": {
+                    "description": "对应账号和用途的五位验证码，按字符串传递，保留前导零",
+                    "example": "01234",
+                    "type": "string"
+                  },
+                  "codeType": {
+                    "description": "用途整数，3=换绑手机号，4=换绑邮箱，5=设置密码，6=修改密码。密码操作可验证已绑定的手机号或邮箱",
+                    "enum": [
+                      3,
+                      4,
+                      5,
+                      6
+                    ],
+                    "example": 4,
+                    "format": "int64",
+                    "type": "integer"
+                  },
+                  "number": {
+                    "description": "与发码时一致的已绑定手机号（含国家码）或邮箱。换绑时填写旧号码或旧邮箱",
+                    "example": "test@example.com",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "number",
+                  "code",
+                  "codeType"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "data": {
+                    "expiresAt": 1800000300,
+                    "verifyToken": "example_verify_token"
+                  },
+                  "msg": "SUCCESS"
+                },
+                "schema": {
+                  "example": {
+                    "code": 200,
+                    "data": {
+                      "expiresAt": 1800000300,
+                      "verifyToken": "example_verify_token"
+                    },
+                    "msg": "SUCCESS"
+                  },
+                  "properties": {
+                    "code": {
+                      "description": "业务成功码",
+                      "enum": [
+                        200
+                      ],
+                      "example": 200,
+                      "format": "int32",
+                      "type": "integer"
+                    },
+                    "data": {
+                      "example": {
+                        "expiresAt": 1800000300,
+                        "verifyToken": "example_verify_token"
+                      },
+                      "properties": {
+                        "expiresAt": {
+                          "description": "凭证过期时间（Unix 秒），到期后需重新获取验证码并校验",
+                          "example": 1800000300,
+                          "format": "int64",
+                          "type": "integer"
+                        },
+                        "verifyToken": {
+                          "description": "一次性验证凭证，有效期 5 分钟。后续同用途操作通过请求体传入，登录鉴权仍使用 accessToken",
+                          "example": "example_verify_token",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "verifyToken",
+                        "expiresAt"
+                      ],
+                      "type": "object"
+                    },
+                    "msg": {
+                      "description": "业务提示信息",
+                      "example": "SUCCESS",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "msg",
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "成功"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 500001,
+                  "data": null,
+                  "msg": "服务器内部错误"
+                }
+              }
+            },
+            "description": "业务错误示例，实际响应以网关为准"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "summary": "校验验证码并签发验证凭证",
         "tags": [
           "认证管理"
         ]
