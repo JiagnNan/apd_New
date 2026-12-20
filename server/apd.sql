@@ -76,3 +76,16 @@ CREATE TABLE `auth_login` (
     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
     KEY `idx_user_id_deleted_created` (`user_id`, `deleted`, `created_at`)
 ) DEFAULT CHARSET = utf8mb4 COMMENT '用户登录登出记录表';
+
+CREATE TABLE verify_token_used (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '自增ID',
+    user_id BIGINT NOT NULL COMMENT '用户ID',
+    token_hash CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL COMMENT '验证凭证SHA256哈希',
+    code_type TINYINT UNSIGNED NOT NULL COMMENT '验证凭证用途',
+    used_at BIGINT NOT NULL COMMENT '消费时间戳，秒',
+    expires_at BIGINT NOT NULL COMMENT '凭证过期时间戳，秒',
+    UNIQUE KEY uk_token_hash (token_hash),
+    KEY idx_expires_at (expires_at),
+    KEY idx_user_id (user_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+COMMENT='验证凭证消费记录表';

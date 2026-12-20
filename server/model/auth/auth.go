@@ -39,3 +39,24 @@ type AuthLogin struct {
 func (AuthLogin) TableName() string {
 	return "auth_login"
 }
+
+type VerifyTokenInfo struct {
+	UserId    int64    `json:"user_id"`
+	Number    string   `json:"number"`
+	CodeType  CodeType `json:"code_type"`
+	CreatedAt int64    `json:"created_at"`
+	ExpiresAt int64    `json:"expires_at"`
+}
+
+type VerifyTokenUsed struct {
+	ID        int64    `gorm:"column:id;primaryKey;autoIncrement"`
+	UserID    int64    `gorm:"column:user_id"`
+	TokenHash string   `gorm:"column:token_hash"`
+	CodeType  CodeType `gorm:"column:code_type"`
+	UsedAt    int64    `gorm:"column:used_at"`
+	ExpiresAt int64    `gorm:"column:expires_at"`
+}
+
+func (VerifyTokenUsed) TableName() string {
+	return "verify_token_used"
+}

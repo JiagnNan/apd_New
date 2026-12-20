@@ -1,6 +1,7 @@
 package auth
 
 import (
+	"github.com/JiagnNan/apd_New/commonlib/dbx"
 	model "github.com/JiagnNan/apd_New/server/model/auth"
 	usermodel "github.com/JiagnNan/apd_New/server/model/user"
 	"golang.org/x/net/context"
@@ -73,4 +74,27 @@ func (d *AuthDao) IsAccountActive(ctx context.Context, userID int64) (bool, erro
 		return false, result.Error
 	}
 	return result.RowsAffected == 1 && user.IsLogoff == 0 && user.BlackTime == 0, nil
+}
+
+// ConsumeVerifyToken 在调用方的业务事务中写入消费记录，通过唯一索引防止重复消费。
+func (d *AuthDao) ConsumeVerifyToken(ctx context.Context, info *model.VerifyTokenUsed) (bool, error) {
+	if info == nil {
+		return false, nil
+	}
+	if info.TokenHash == "" {
+		return false, nil
+	}
+	now := time.Now().Unix()
+
+	if info.ExpiresAt <= now {
+		return false, nil
+	}
+	err := d.DB(ctx).Create(info).Error
+	if err != nil {
+		if dbx.IsDuplicate(err) {
+			return false, nil
+		}
+		return false, err
+	}
+	return true, nil
 }

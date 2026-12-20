@@ -82,6 +82,19 @@ func randomID() (string, error) {
 	return hex.EncodeToString(id[:]), nil
 }
 
+func NewVerifyToken() (string, error) {
+	return randomTokenId()
+}
+
+// randomTokenId 生成 32 个随机字节并编码为十六进制 ID。
+func randomTokenId() (string, error) {
+	var id [32]byte
+	if _, err := rand.Read(id[:]); err != nil {
+		return "", err
+	}
+	return hex.EncodeToString(id[:]), nil
+}
+
 // GenerateTokenPair 为新登录的会话签发访问令牌和刷新令牌。
 func (m *Manager) GenerateTokenPair(userID int64, sessionID, platform string) (TokenPair, error) {
 	identity := Claims{

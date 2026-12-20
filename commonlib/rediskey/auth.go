@@ -11,3 +11,7 @@ func AuthSession(userID int64, platform string) string {
 func VerificationCode(account string) string {
 	return "auth:send:phone:code:" + account
 }
+
+func VerifyToken(tokenHash string) string {
+	return fmt.Sprintf("auth:verify:token:%s", tokenHash)
+}

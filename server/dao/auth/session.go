@@ -5,6 +5,7 @@ import (
 	"errors"
 	"github.com/JiagnNan/apd_New/commonlib/rediskey"
 	"github.com/JiagnNan/apd_New/commonlib/redisx"
+	model "github.com/JiagnNan/apd_New/server/model/auth"
 	"golang.org/x/net/context"
 	"time"
 )
@@ -79,4 +80,38 @@ return 1
 		return false, err
 	}
 	return result == int64(1), nil
+}
+func (d *SessionDao) SaveVerifyToken(ctx context.Context, tokenHash string, info *model.VerifyTokenInfo) error {
+	if info.ExpiresAt <= 0 {
+		return errors.New("token expired")
+	}
+
+	marshal, err := json.Marshal(info)
+	if err != nil {
+		return err
+	}
+
+	ttl := time.Until(time.Unix(info.ExpiresAt, 0))
+	if ttl <= 0 {
+		return errors.New("verify token expired")
+	}
+	return d.redisClient.Set(ctx, rediskey.VerifyToken(tokenHash), marshal, ttl)
+}
+
+// GetVerifyToken 根据凭证哈希从 Redis 读取验证信息。
+func (d *SessionDao) GetVerifyToken(ctx context.Context, tokenHash string) (*model.VerifyTokenInfo, error) {
+	raw, err := d.redisClient.Get(ctx, rediskey.VerifyToken(tokenHash))
+	if err != nil {
+		return nil, err
+	}
+	var info model.VerifyTokenInfo
+	if err := json.Unmarshal([]byte(raw), &info); err != nil {
+		return nil, err
+	}
+	return &info, nil
+}
+
+// DeleteVerifyToken 在业务事务提交后清理 Redis 中的验证凭证。
+func (d *SessionDao) DeleteVerifyToken(ctx context.Context, tokenHash string) error {
+	return d.redisClient.Del(ctx, rediskey.VerifyToken(tokenHash))
 }
