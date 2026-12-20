@@ -35,6 +35,18 @@ func (svc *UserSvc) GetUserIdByPhoneOrEmail(ctx context.Context, phoneNumber str
 	return user, nil
 }
 
+func (svc *UserSvc) GetUserById(ctx context.Context, userId int64) (*model.UserInfo, error) {
+	user, err := svc.UserDao.GetUserById(ctx, userId)
+	if err != nil {
+		if dbx.IsNotFound(err) {
+			return nil, errorx.ERR_USER_NOT_EXISTED
+		}
+		return nil, errorx.ERR_SERVER_INTERNAL
+	}
+
+	return user, nil
+}
+
 // CreateUserInfo 分配用户 ID、号码和默认昵称，保存用户及注册信息。
 func (svc *UserSvc) CreateUserInfo(ctx context.Context, phoneNumber, countryCode string, isPhone bool) (*model.UserInfo, error) {
 	//默认初始化字段

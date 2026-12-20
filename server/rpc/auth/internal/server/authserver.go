@@ -48,12 +48,20 @@ func (s *AuthServer) RefreshToken(ctx context.Context, in *authpb.RefreshTokenRe
 	return l.RefreshToken(in)
 }
 
+// 校验访问令牌、当前会话和账号状态，返回登录身份。
 func (s *AuthServer) CheckAccessToken(ctx context.Context, in *authpb.CheckAccessTokenReq) (*authpb.CheckAccessTokenResp, error) {
 	l := logic.NewCheckAccessTokenLogic(ctx, s.svcCtx)
 	return l.CheckAccessToken(in)
 }
 
+// 校验已绑定的联系方式及验证码归属，消费验证码并签发验证凭证。
 func (s *AuthServer) VerifyToken(ctx context.Context, in *authpb.VerifyTokenReq) (*authpb.VerifyTokenResp, error) {
 	l := logic.NewVerifyTokenLogic(ctx, s.svcCtx)
 	return l.VerifyToken(in)
+}
+
+// 退出登录
+func (s *AuthServer) Logout(ctx context.Context, in *authpb.LogoutReq) (*authpb.LogoutResp, error) {
+	l := logic.NewLogoutLogic(ctx, s.svcCtx)
+	return l.Logout(in)
 }

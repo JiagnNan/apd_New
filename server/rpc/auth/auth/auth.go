@@ -18,6 +18,8 @@ type (
 	CheckAccessTokenResp = authpb.CheckAccessTokenResp
 	ImUserSigReq         = authpb.ImUserSigReq
 	ImUserSigResp        = authpb.ImUserSigResp
+	LogoutReq            = authpb.LogoutReq
+	LogoutResp           = authpb.LogoutResp
 	NumberLoginReq       = authpb.NumberLoginReq
 	RefreshTokenReq      = authpb.RefreshTokenReq
 	RegisterReq          = authpb.RegisterReq
@@ -33,8 +35,12 @@ type (
 		SendCode(ctx context.Context, in *SendCodeReq, opts ...grpc.CallOption) (*SendCodeResp, error)
 		RefreshImUserSig(ctx context.Context, in *ImUserSigReq, opts ...grpc.CallOption) (*ImUserSigResp, error)
 		RefreshToken(ctx context.Context, in *RefreshTokenReq, opts ...grpc.CallOption) (*TokenResp, error)
+		// 校验访问令牌、当前会话和账号状态，返回登录身份。
 		CheckAccessToken(ctx context.Context, in *CheckAccessTokenReq, opts ...grpc.CallOption) (*CheckAccessTokenResp, error)
+		// 校验已绑定的联系方式及验证码归属，消费验证码并签发验证凭证。
 		VerifyToken(ctx context.Context, in *VerifyTokenReq, opts ...grpc.CallOption) (*VerifyTokenResp, error)
+		// 退出登录
+		Logout(ctx context.Context, in *LogoutReq, opts ...grpc.CallOption) (*LogoutResp, error)
 	}
 
 	defaultAuth struct {
@@ -73,12 +79,20 @@ func (m *defaultAuth) RefreshToken(ctx context.Context, in *RefreshTokenReq, opt
 	return client.RefreshToken(ctx, in, opts...)
 }
 
+// 校验访问令牌、当前会话和账号状态，返回登录身份。
 func (m *defaultAuth) CheckAccessToken(ctx context.Context, in *CheckAccessTokenReq, opts ...grpc.CallOption) (*CheckAccessTokenResp, error) {
 	client := authpb.NewAuthClient(m.cli.Conn())
 	return client.CheckAccessToken(ctx, in, opts...)
 }
 
+// 校验已绑定的联系方式及验证码归属，消费验证码并签发验证凭证。
 func (m *defaultAuth) VerifyToken(ctx context.Context, in *VerifyTokenReq, opts ...grpc.CallOption) (*VerifyTokenResp, error) {
 	client := authpb.NewAuthClient(m.cli.Conn())
 	return client.VerifyToken(ctx, in, opts...)
+}
+
+// 退出登录
+func (m *defaultAuth) Logout(ctx context.Context, in *LogoutReq, opts ...grpc.CallOption) (*LogoutResp, error) {
+	client := authpb.NewAuthClient(m.cli.Conn())
+	return client.Logout(ctx, in, opts...)
 }

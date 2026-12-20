@@ -127,8 +127,8 @@ func (x *RegisterReq) GetCode() string {
 
 type SendCodeReq struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Number        string                 `protobuf:"bytes,1,opt,name=number,proto3" json:"number,omitempty"`
-	CodeType      string                 `protobuf:"bytes,2,opt,name=codeType,proto3" json:"codeType,omitempty"`
+	Number        string                 `protobuf:"bytes,1,opt,name=number,proto3" json:"number,omitempty"`     // 接收验证码的手机号（含国家码）或邮箱
+	CodeType      string                 `protobuf:"bytes,2,opt,name=codeType,proto3" json:"codeType,omitempty"` // 用途字符串，"1"=登录，"2"=注册，"3"=换绑手机号，"4"=换绑邮箱，"5"=设置密码，"6"=修改密码，"7"=忘记密码
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -179,12 +179,12 @@ func (x *SendCodeReq) GetCodeType() string {
 
 type SendCodeResp struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	PhoneCode     string                 `protobuf:"bytes,1,opt,name=phoneCode,proto3" json:"phoneCode,omitempty"`
-	SentType      string                 `protobuf:"bytes,2,opt,name=sentType,proto3" json:"sentType,omitempty"`
-	CodeType      string                 `protobuf:"bytes,3,opt,name=codeType,proto3" json:"codeType,omitempty"`
-	NextType      string                 `protobuf:"bytes,4,opt,name=nextType,proto3" json:"nextType,omitempty"`
-	TimeOut       int64                  `protobuf:"varint,5,opt,name=timeOut,proto3" json:"timeOut,omitempty"`
-	ExpiresAt     int64                  `protobuf:"varint,6,opt,name=expiresAt,proto3" json:"expiresAt,omitempty"`
+	PhoneCode     string                 `protobuf:"bytes,1,opt,name=phoneCode,proto3" json:"phoneCode,omitempty"`  // 当前返回的明文验证码，敏感字段，上线前应移除
+	SentType      string                 `protobuf:"bytes,2,opt,name=sentType,proto3" json:"sentType,omitempty"`    // 发送渠道，"4"=短信或邮件，"5"=APP
+	CodeType      string                 `protobuf:"bytes,3,opt,name=codeType,proto3" json:"codeType,omitempty"`    // 与请求一致的用途字符串
+	NextType      string                 `protobuf:"bytes,4,opt,name=nextType,proto3" json:"nextType,omitempty"`    // 预留的下一发送渠道
+	TimeOut       int64                  `protobuf:"varint,5,opt,name=timeOut,proto3" json:"timeOut,omitempty"`     // 建议再次获取验证码前等待的秒数
+	ExpiresAt     int64                  `protobuf:"varint,6,opt,name=expiresAt,proto3" json:"expiresAt,omitempty"` // 验证码过期时间（Unix 秒），当前未赋值，返回 0
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -485,6 +485,7 @@ func (x *RefreshTokenReq) GetRefreshToken() string {
 	return ""
 }
 
+// 从 gRPC metadata 的 authorization 读取 Bearer 访问令牌，请求体为空。
 type CheckAccessTokenReq struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	unknownFields protoimpl.UnknownFields
@@ -523,11 +524,11 @@ func (*CheckAccessTokenReq) Descriptor() ([]byte, []int) {
 
 type CheckAccessTokenResp struct {
 	state          protoimpl.MessageState `protogen:"open.v1"`
-	UserId         int64                  `protobuf:"varint,1,opt,name=userId,proto3" json:"userId,omitempty"`
-	Platform       string                 `protobuf:"bytes,2,opt,name=platform,proto3" json:"platform,omitempty"`
-	SessionId      string                 `protobuf:"bytes,3,opt,name=sessionId,proto3" json:"sessionId,omitempty"`
-	Jti            string                 `protobuf:"bytes,4,opt,name=jti,proto3" json:"jti,omitempty"`
-	TokenExpiresAt int64                  `protobuf:"varint,5,opt,name=tokenExpiresAt,proto3" json:"tokenExpiresAt,omitempty"`
+	UserId         int64                  `protobuf:"varint,1,opt,name=userId,proto3" json:"userId,omitempty"`                 // 已通过鉴权的用户 ID
+	Platform       string                 `protobuf:"bytes,2,opt,name=platform,proto3" json:"platform,omitempty"`              // 当前会话的登录平台
+	SessionId      string                 `protobuf:"bytes,3,opt,name=sessionId,proto3" json:"sessionId,omitempty"`            // Redis 中匹配的会话 ID
+	Jti            string                 `protobuf:"bytes,4,opt,name=jti,proto3" json:"jti,omitempty"`                        // 本次访问令牌的唯一标识
+	TokenExpiresAt int64                  `protobuf:"varint,5,opt,name=tokenExpiresAt,proto3" json:"tokenExpiresAt,omitempty"` // 访问令牌过期时间（Unix 秒）
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
 }
@@ -597,11 +598,12 @@ func (x *CheckAccessTokenResp) GetTokenExpiresAt() int64 {
 	return 0
 }
 
+// 用户 ID 取自网关鉴权后的 metadata。
 type VerifyTokenReq struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Number        string                 `protobuf:"bytes,1,opt,name=number,proto3" json:"number,omitempty"`
-	CodeType      int64                  `protobuf:"varint,2,opt,name=codeType,proto3" json:"codeType,omitempty"`
-	Code          string                 `protobuf:"bytes,3,opt,name=code,proto3" json:"code,omitempty"`
+	Number        string                 `protobuf:"bytes,1,opt,name=number,proto3" json:"number,omitempty"`      // 已绑定的手机号或邮箱，换绑时传旧联系方式
+	CodeType      int64                  `protobuf:"varint,2,opt,name=codeType,proto3" json:"codeType,omitempty"` // 用途整数，3=换绑手机号，4=换绑邮箱，5=设置密码，6=修改密码
+	Code          string                 `protobuf:"bytes,3,opt,name=code,proto3" json:"code,omitempty"`          // 同一账号和用途的五位验证码，保留前导零
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -659,8 +661,8 @@ func (x *VerifyTokenReq) GetCode() string {
 
 type VerifyTokenResp struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	VerifyToken   string                 `protobuf:"bytes,1,opt,name=verifyToken,proto3" json:"verifyToken,omitempty"`
-	ExpiresAt     int64                  `protobuf:"varint,2,opt,name=expiresAt,proto3" json:"expiresAt,omitempty"`
+	VerifyToken   string                 `protobuf:"bytes,1,opt,name=verifyToken,proto3" json:"verifyToken,omitempty"` // 仅供当前用户同用途操作使用的一次性凭证，有效期 5 分钟
+	ExpiresAt     int64                  `protobuf:"varint,2,opt,name=expiresAt,proto3" json:"expiresAt,omitempty"`    // 凭证过期时间（Unix 秒）
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -707,6 +709,86 @@ func (x *VerifyTokenResp) GetExpiresAt() int64 {
 		return x.ExpiresAt
 	}
 	return 0
+}
+
+type LogoutReq struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	IsAll         bool                   `protobuf:"varint,1,opt,name=isAll,proto3" json:"isAll,omitempty"` // false=当前设备退出，true=全部设备退出
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LogoutReq) Reset() {
+	*x = LogoutReq{}
+	mi := &file_auth_auth_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LogoutReq) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LogoutReq) ProtoMessage() {}
+
+func (x *LogoutReq) ProtoReflect() protoreflect.Message {
+	mi := &file_auth_auth_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use LogoutReq.ProtoReflect.Descriptor instead.
+func (*LogoutReq) Descriptor() ([]byte, []int) {
+	return file_auth_auth_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *LogoutReq) GetIsAll() bool {
+	if x != nil {
+		return x.IsAll
+	}
+	return false
+}
+
+type LogoutResp struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LogoutResp) Reset() {
+	*x = LogoutResp{}
+	mi := &file_auth_auth_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LogoutResp) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LogoutResp) ProtoMessage() {}
+
+func (x *LogoutResp) ProtoReflect() protoreflect.Message {
+	mi := &file_auth_auth_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use LogoutResp.ProtoReflect.Descriptor instead.
+func (*LogoutResp) Descriptor() ([]byte, []int) {
+	return file_auth_auth_proto_rawDescGZIP(), []int{13}
 }
 
 var File_auth_auth_proto protoreflect.FileDescriptor
@@ -757,7 +839,11 @@ const file_auth_auth_proto_rawDesc = "" +
 	"\x04code\x18\x03 \x01(\tR\x04code\"Q\n" +
 	"\x0fVerifyTokenResp\x12 \n" +
 	"\vverifyToken\x18\x01 \x01(\tR\vverifyToken\x12\x1c\n" +
-	"\texpiresAt\x18\x02 \x01(\x03R\texpiresAt2\x9b\x03\n" +
+	"\texpiresAt\x18\x02 \x01(\x03R\texpiresAt\"!\n" +
+	"\tLogoutReq\x12\x14\n" +
+	"\x05isAll\x18\x01 \x01(\bR\x05isAll\"\f\n" +
+	"\n" +
+	"LogoutResp2\xc8\x03\n" +
 	"\x04auth\x124\n" +
 	"\vNumberLogin\x12\x14.auth.NumberLoginReq\x1a\x0f.auth.TokenResp\x12.\n" +
 	"\bRegister\x12\x11.auth.RegisterReq\x1a\x0f.auth.TokenResp\x121\n" +
@@ -765,7 +851,8 @@ const file_auth_auth_proto_rawDesc = "" +
 	"\x10RefreshImUserSig\x12\x12.auth.ImUserSigReq\x1a\x13.auth.ImUserSigResp\x126\n" +
 	"\fRefreshToken\x12\x15.auth.RefreshTokenReq\x1a\x0f.auth.TokenResp\x12I\n" +
 	"\x10CheckAccessToken\x12\x19.auth.CheckAccessTokenReq\x1a\x1a.auth.CheckAccessTokenResp\x12:\n" +
-	"\vVerifyToken\x12\x14.auth.VerifyTokenReq\x1a\x15.auth.VerifyTokenRespB4Z2github.com/JiagnNan/apd_New/server/rpc/auth/authpbb\x06proto3"
+	"\vVerifyToken\x12\x14.auth.VerifyTokenReq\x1a\x15.auth.VerifyTokenResp\x12+\n" +
+	"\x06Logout\x12\x0f.auth.LogoutReq\x1a\x10.auth.LogoutRespB4Z2github.com/JiagnNan/apd_New/server/rpc/auth/authpbb\x06proto3"
 
 var (
 	file_auth_auth_proto_rawDescOnce sync.Once
@@ -779,7 +866,7 @@ func file_auth_auth_proto_rawDescGZIP() []byte {
 	return file_auth_auth_proto_rawDescData
 }
 
-var file_auth_auth_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
+var file_auth_auth_proto_msgTypes = make([]protoimpl.MessageInfo, 14)
 var file_auth_auth_proto_goTypes = []any{
 	(*NumberLoginReq)(nil),       // 0: auth.NumberLoginReq
 	(*RegisterReq)(nil),          // 1: auth.RegisterReq
@@ -793,6 +880,8 @@ var file_auth_auth_proto_goTypes = []any{
 	(*CheckAccessTokenResp)(nil), // 9: auth.CheckAccessTokenResp
 	(*VerifyTokenReq)(nil),       // 10: auth.VerifyTokenReq
 	(*VerifyTokenResp)(nil),      // 11: auth.VerifyTokenResp
+	(*LogoutReq)(nil),            // 12: auth.LogoutReq
+	(*LogoutResp)(nil),           // 13: auth.LogoutResp
 }
 var file_auth_auth_proto_depIdxs = []int32{
 	0,  // 0: auth.auth.NumberLogin:input_type -> auth.NumberLoginReq
@@ -802,15 +891,17 @@ var file_auth_auth_proto_depIdxs = []int32{
 	7,  // 4: auth.auth.RefreshToken:input_type -> auth.RefreshTokenReq
 	8,  // 5: auth.auth.CheckAccessToken:input_type -> auth.CheckAccessTokenReq
 	10, // 6: auth.auth.VerifyToken:input_type -> auth.VerifyTokenReq
-	4,  // 7: auth.auth.NumberLogin:output_type -> auth.TokenResp
-	4,  // 8: auth.auth.Register:output_type -> auth.TokenResp
-	3,  // 9: auth.auth.SendCode:output_type -> auth.SendCodeResp
-	6,  // 10: auth.auth.RefreshImUserSig:output_type -> auth.ImUserSigResp
-	4,  // 11: auth.auth.RefreshToken:output_type -> auth.TokenResp
-	9,  // 12: auth.auth.CheckAccessToken:output_type -> auth.CheckAccessTokenResp
-	11, // 13: auth.auth.VerifyToken:output_type -> auth.VerifyTokenResp
-	7,  // [7:14] is the sub-list for method output_type
-	0,  // [0:7] is the sub-list for method input_type
+	12, // 7: auth.auth.Logout:input_type -> auth.LogoutReq
+	4,  // 8: auth.auth.NumberLogin:output_type -> auth.TokenResp
+	4,  // 9: auth.auth.Register:output_type -> auth.TokenResp
+	3,  // 10: auth.auth.SendCode:output_type -> auth.SendCodeResp
+	6,  // 11: auth.auth.RefreshImUserSig:output_type -> auth.ImUserSigResp
+	4,  // 12: auth.auth.RefreshToken:output_type -> auth.TokenResp
+	9,  // 13: auth.auth.CheckAccessToken:output_type -> auth.CheckAccessTokenResp
+	11, // 14: auth.auth.VerifyToken:output_type -> auth.VerifyTokenResp
+	13, // 15: auth.auth.Logout:output_type -> auth.LogoutResp
+	8,  // [8:16] is the sub-list for method output_type
+	0,  // [0:8] is the sub-list for method input_type
 	0,  // [0:0] is the sub-list for extension type_name
 	0,  // [0:0] is the sub-list for extension extendee
 	0,  // [0:0] is the sub-list for field type_name
@@ -827,7 +918,7 @@ func file_auth_auth_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_auth_auth_proto_rawDesc), len(file_auth_auth_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   12,
+			NumMessages:   14,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

@@ -15,17 +15,17 @@ message RegisterReq {
 }
 
 message SendCodeReq {
-  string number = 1;
-  string codeType = 2;
+  string number = 1; // 接收验证码的手机号（含国家码）或邮箱
+  string codeType = 2; // 用途字符串，"1"=登录，"2"=注册，"3"=换绑手机号，"4"=换绑邮箱，"5"=设置密码，"6"=修改密码，"7"=忘记密码
 }
 
 message SendCodeResp {
-  string phoneCode = 1;
-  string sentType = 2;
-  string codeType = 3;
-  string nextType = 4;
-  int64  timeOut = 5;
-  int64 expiresAt = 6;
+  string phoneCode = 1; // 当前返回的明文验证码，敏感字段，上线前应移除
+  string sentType = 2; // 发送渠道，"4"=短信或邮件，"5"=APP
+  string codeType = 3; // 与请求一致的用途字符串
+  string nextType = 4; // 预留的下一发送渠道
+  int64  timeOut = 5; // 建议再次获取验证码前等待的秒数
+  int64 expiresAt = 6; // 验证码过期时间（Unix 秒），当前未赋值，返回 0
 }
 
 message TokenResp {
@@ -49,26 +49,32 @@ message RefreshTokenReq {
   string refreshToken = 1;
 }
 
+// 从 gRPC metadata 的 authorization 读取 Bearer 访问令牌，请求体为空。
 message CheckAccessTokenReq {}
 
 message CheckAccessTokenResp {
-  int64 userId = 1;
-  string platform = 2;
-  string sessionId = 3;
-  string jti = 4;
-  int64 tokenExpiresAt = 5;
+  int64 userId = 1; // 已通过鉴权的用户 ID
+  string platform = 2; // 当前会话的登录平台
+  string sessionId = 3; // Redis 中匹配的会话 ID
+  string jti = 4; // 本次访问令牌的唯一标识
+  int64 tokenExpiresAt = 5; // 访问令牌过期时间（Unix 秒）
 }
 
+// 用户 ID 取自网关鉴权后的 metadata。
 message VerifyTokenReq{
-  string number = 1;
-  int64 codeType = 2;
-  string code = 3;
+  string number = 1; // 已绑定的手机号或邮箱，换绑时传旧联系方式
+  int64 codeType = 2; // 用途整数，3=换绑手机号，4=换绑邮箱，5=设置密码，6=修改密码
+  string code = 3; // 同一账号和用途的五位验证码，保留前导零
 }
 
 message VerifyTokenResp{
-  string verifyToken = 1;
-  int64 expiresAt = 2;
+  string verifyToken = 1; // 仅供当前用户同用途操作使用的一次性凭证，有效期 5 分钟
+  int64 expiresAt = 2; // 凭证过期时间（Unix 秒）
 }
+message LogoutReq {
+  bool isAll = 1;// false=当前设备退出，true=全部设备退出
+}
+message LogoutResp {}
 
 service auth {
   rpc NumberLogin(NumberLoginReq) returns (TokenResp);
@@ -76,6 +82,10 @@ service auth {
   rpc SendCode(SendCodeReq) returns (SendCodeResp);
   rpc RefreshImUserSig(ImUserSigReq) returns (ImUserSigResp);
   rpc RefreshToken(RefreshTokenReq) returns (TokenResp);
+  // 校验访问令牌、当前会话和账号状态，返回登录身份。
   rpc CheckAccessToken(CheckAccessTokenReq)returns (CheckAccessTokenResp);
+  // 校验已绑定的联系方式及验证码归属，消费验证码并签发验证凭证。
   rpc VerifyToken (VerifyTokenReq) returns (VerifyTokenResp);
+  //退出登录
+  rpc Logout (LogoutReq) returns (LogoutResp);
 }
