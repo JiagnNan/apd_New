@@ -11,6 +11,13 @@ type ImUserSigResp struct {
 	ImUserSigExpireAt int64  `json:"imUserSigExpireAt"` // 凭证过期时间，Unix 秒
 }
 
+type LogoutReq struct {
+	IsAll bool `json:"isAll"` // false=当前设备退出，true=全部设备退出
+}
+
+type LogoutResp struct {
+}
+
 type NumberLoginReq struct {
 	Number string `json:"number"` // 已注册的手机号（含国家码）或邮箱，须与发码账号一致
 	Code   string `json:"code"`   // 使用 codeType="1" 获取的五位登录验证码，保留前导零
@@ -27,13 +34,13 @@ type RegisterReq struct {
 
 type SendCodeReq struct {
 	Number   string `json:"number"`   // 手机号（建议带国家码）或邮箱地址
-	CodeType string `json:"codeType"` // 业务场景，传 JSON 字符串，"1"=登录，"2"=注册
+	CodeType string `json:"codeType"` // 用途字符串，"1"=登录，"2"=注册，"3"=换绑手机号，"4"=换绑邮箱，"5"=设置密码，"6"=修改密码，"7"=忘记密码
 }
 
 type SendCodeResp struct {
 	PhoneCode string `json:"phoneCode"` // 当前返回的五位明文验证码，敏感字段，上线前应移除
 	SentType  string `json:"sentType"`  // 发送渠道，"4"=短信或邮件，"5"=APP
-	CodeType  string `json:"codeType"`  // 业务场景，"1"=登录，"2"=注册
+	CodeType  string `json:"codeType"`  // 与发码请求一致的用途字符串，调用 verifyToken 时将对应值转为整数（仅 3 至 6）
 	NextType  string `json:"nextType"`  // 预留字段，当前返回空字符串
 	TimeOut   int64  `json:"timeOut"`   // 客户端建议等待秒数，当前为 60，倒计时结束后仍可能复用已有验证码
 	ExpiresAt int64  `json:"expiresAt"` // 验证码过期时间（Unix 秒），当前未赋值，返回 0
@@ -48,12 +55,12 @@ type TokenResp struct {
 }
 
 type VerifyTokenReq struct {
-	Number    string `json:"number"`
-	Code      string `json:"code"`
-	Code_type int64  `json:"codeType"`
+	Number    string `json:"number"`   // 与发码时一致的已绑定手机号（含国家码）或邮箱。换绑时填写旧号码或旧邮箱
+	Code      string `json:"code"`     // 对应账号和用途的五位验证码，按字符串传递，保留前导零
+	Code_type int64  `json:"codeType"` // 用途整数，3=换绑手机号，4=换绑邮箱，5=设置密码，6=修改密码。密码操作可验证已绑定的手机号或邮箱
 }
 
 type VerifyTokenResp struct {
-	Verify_token string `json:"verifyToken"`
-	Expires_at   int64  `json:"expiresAt"`
+	Verify_token string `json:"verifyToken"` // 一次性验证凭证，有效期 5 分钟。后续同用途操作通过请求体传入，登录鉴权仍使用 accessToken
+	Expires_at   int64  `json:"expiresAt"`   // 凭证过期时间（Unix 秒），到期后需重新获取验证码并校验
 }

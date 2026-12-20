@@ -34,7 +34,7 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 				Handler: auth.RegisterHandler(serverCtx),
 			},
 			{
-				// 发送登录或注册验证码
+				// 发送验证码
 				Method:  http.MethodPost,
 				Path:    "/sendCode",
 				Handler: auth.SendCodeHandler(serverCtx),
@@ -63,7 +63,13 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 			[]rest.Middleware{serverCtx.AuthMiddleware},
 			[]rest.Route{
 				{
-					// verify_token
+					// 退出登录
+					Method:  http.MethodPost,
+					Path:    "/logout",
+					Handler: auth.LogoutHandler(serverCtx),
+				},
+				{
+					// 校验验证码并签发验证凭证
 					Method:  http.MethodPost,
 					Path:    "/verifyToken",
 					Handler: auth.VerifyTokenHandler(serverCtx),

@@ -15,14 +15,14 @@ type RegisterReq {
 // SendCodeReq 申请验证码。当前已接入邮箱投递，手机短信通道待接入。
 type SendCodeReq {
     Number   string `json:"number"`   // 手机号（建议带国家码）或邮箱地址
-    CodeType string `json:"codeType"` // 业务场景，传 JSON 字符串，"1"=登录，"2"=注册
+    CodeType string `json:"codeType"` // 用途字符串，"1"=登录，"2"=注册，"3"=换绑手机号，"4"=换绑邮箱，"5"=设置密码，"6"=修改密码，"7"=忘记密码
 }
 
 // SendCodeResp 发码受理结果。可能复用有效验证码，响应成功不保证已投递。
 type SendCodeResp {
     PhoneCode string `json:"phoneCode"` // 当前返回的五位明文验证码，敏感字段，上线前应移除
     SentType  string `json:"sentType"`  // 发送渠道，"4"=短信或邮件，"5"=APP
-    CodeType  string `json:"codeType"`  // 业务场景，"1"=登录，"2"=注册
+    CodeType  string `json:"codeType"`  // 与发码请求一致的用途字符串，调用 verifyToken 时将对应值转为整数（仅 3 至 6）
     NextType  string `json:"nextType"`  // 预留字段，当前返回空字符串
     TimeOut   int64  `json:"timeOut"`   // 客户端建议等待秒数，当前为 60，倒计时结束后仍可能复用已有验证码
     ExpiresAt int64  `json:"expiresAt"` // 验证码过期时间（Unix 秒），当前未赋值，返回 0
@@ -51,16 +51,26 @@ type RefreshTokenReq {
     RefreshToken string `json:"refreshToken"` // 仅可成功使用一次，无需携带 AccessToken
 }
 
+// VerifyTokenReq 校验当前用户已绑定的联系方式，需携带 Authorization: Bearer <accessToken>。
 type VerifyTokenReq {
-    number string `json:"number"`
-    code string `json:"code"`
-    code_type int64 `json:"codeType"`
-}
-type VerifyTokenResp {
-    verify_token string `json:"verifyToken"`
-    expires_at int64 `json:"expiresAt"`
+    number string `json:"number"` // 与发码时一致的已绑定手机号（含国家码）或邮箱。换绑时填写旧号码或旧邮箱
+    code string `json:"code"` // 对应账号和用途的五位验证码，按字符串传递，保留前导零
+    code_type int64 `json:"codeType"` // 用途整数，3=换绑手机号，4=换绑邮箱，5=设置密码，6=修改密码。密码操作可验证已绑定的手机号或邮箱
 }
 
+// VerifyTokenResp 返回与当前用户、联系方式及用途绑定的短期凭证。
+type VerifyTokenResp {
+    verify_token string `json:"verifyToken"` // 一次性验证凭证，有效期 5 分钟。后续同用途操作通过请求体传入，登录鉴权仍使用 accessToken
+    expires_at int64 `json:"expiresAt"` // 凭证过期时间（Unix 秒），到期后需重新获取验证码并校验
+}
+
+// LogoutReq 退出登录，需携带 Authorization 请求头。
+type LogoutReq {
+    IsAll bool `json:"isAll"` // false=当前设备退出，true=全部设备退出
+}
+
+// LogoutResp 退出成功后无需返回业务数据。
+type LogoutResp {}
 
 
 
@@ -77,7 +87,10 @@ service main-api {
     @handler Register
     post /register (RegisterReq) returns (TokenResp)
 
-    @doc "发送登录或注册验证码"
+    @doc (
+        summary: "发送验证码"
+        desc: "按账号和用途申请验证码。校验已绑定邮箱时传字符串 codeType=4，随后调用 verifyToken 时传整数 4。当前手机短信通道待接入。"
+    )
     @handler SendCode
     post /sendCode (SendCodeReq) returns (SendCodeResp)
 
@@ -104,7 +117,14 @@ service main-api {
     middleware: AuthMiddleware
 )
 service main-api {
-    @doc "verify_token"
+    @doc (
+        summary: "校验验证码并签发验证凭证"
+        desc: "请求头携带 Authorization: Bearer <accessToken>。先对已绑定的联系方式调用 sendCode，再提交同一账号、验证码和对应的整数用途。成功后验证码已消费，请在 5 分钟内使用 data.verifyToken 完成对应操作。"
+    )
     @handler VerifyToken
     post /verifyToken (VerifyTokenReq) returns (VerifyTokenResp)
+
+    @doc "退出登录"
+    @handler Logout
+    post /logout (LogoutReq) returns (LogoutResp)
 }

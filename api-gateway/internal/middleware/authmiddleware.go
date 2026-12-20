@@ -1,6 +1,7 @@
 package middleware
 
 import (
+	"github.com/JiagnNan/apd_New/commonlib/jwt"
 	"net/http"
 	"strings"
 
@@ -65,6 +66,7 @@ func (m *AuthMiddleware) Handle(next http.HandlerFunc) http.HandlerFunc {
 		md.Jti = resp.Jti
 		md.TokenExpiresAt = resp.TokenExpiresAt
 		md.SessionId = resp.SessionId
+		md.TokenHash = jwt.TokenHash(parts[1])
 
 		ctx = mdata.ToContext(ctx, &md)
 
