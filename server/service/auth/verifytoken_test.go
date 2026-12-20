@@ -50,7 +50,7 @@ func TestVerifyTokenErrors(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			repo := verifyRepo{info: tc.info, err: tc.err}
-			s := NewAuthSvc(repo, repo, nil, nil)
+			s := NewAuthSvc(repo, repo, nil, nil, nil)
 			token, expires, err := s.VerifyToken(context.Background(), 1, email, "01234", tc.purpose)
 			if token != "" || expires != 0 || err != tc.want {
 				t.Fatalf("got %v, want %v", err, tc.want)

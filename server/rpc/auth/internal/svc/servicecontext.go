@@ -58,7 +58,7 @@ func NewServiceContext(c config.Config) *ServiceContext {
 	userDao := user2.NewUserDao(db)
 
 	sessionDao := auth2.NewSessionDao(redisClient)
-	authSvc := auth.NewAuthSvc(authDao, userDao, sessionDao, manager)
+	authSvc := auth.NewAuthSvc(authDao, userDao, authDao, sessionDao, manager)
 
 	smsSvc := sms.NewSmsSvc(redisClient)
 	baseSvc := base.NewBaseSvc(redisClient, userDao)

@@ -61,7 +61,7 @@ func newRefreshFixture(t *testing.T) *refreshFixture {
 	if err != nil {
 		t.Fatal(err)
 	}
-	service := auth.NewAuthSvc(authdao.NewAuthDao(db), userdao.NewUserDao(db), sessions, tokens)
+	service := auth.NewAuthSvc(authdao.NewAuthDao(db), userdao.NewUserDao(db), nil, sessions, tokens)
 	login, err := service.CreateSession(t.Context(), 42, "web")
 	if err != nil {
 		t.Fatal(err)

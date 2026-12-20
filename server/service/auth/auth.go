@@ -18,14 +18,15 @@ import (
 type AuthSvc struct {
 	authDao    AuthCodeRepository
 	userDao    UserRepository
+	userPWDao  UserPasswordRepository
 	sessionDao *auth.SessionDao
 	phoneSvc   phone.PhoneSvc
 	jManager   *jwt.Manager
 }
 
 // NewAuthSvc 创建负责验证码、登录记录和会话管理的认证服务。
-func NewAuthSvc(authDao AuthCodeRepository, userDao UserRepository, sessionDao *auth.SessionDao, jManager *jwt.Manager) *AuthSvc {
-	return &AuthSvc{authDao: authDao, userDao: userDao, sessionDao: sessionDao, jManager: jManager}
+func NewAuthSvc(authDao AuthCodeRepository, userDao UserRepository, userPWDao UserPasswordRepository, sessionDao *auth.SessionDao, jManager *jwt.Manager) *AuthSvc {
+	return &AuthSvc{authDao: authDao, userDao: userDao, userPWDao: userPWDao, sessionDao: sessionDao, jManager: jManager}
 
 }
 

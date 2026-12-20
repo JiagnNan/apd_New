@@ -20,3 +20,9 @@ type UserRepository interface {
 	GetUserIdByPhoneOrEmail(ctx context.Context, phoneNumber string) (*model.UserInfo, error)
 	GetUserById(ctx context.Context, id int64) (*model.UserInfo, error)
 }
+
+type UserPasswordRepository interface {
+	GetPasswordByUserId(ctx context.Context, userId int64) (*auth.UserPassword, error)
+	CreatePassword(ctx context.Context, password auth.UserPassword) error
+	UpdatePassword(ctx context.Context, userId int64, oldHash, newHash string) (bool, error)
+}
