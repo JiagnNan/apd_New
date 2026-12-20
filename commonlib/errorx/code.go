@@ -71,6 +71,11 @@ var (
 	ERR_SENDCODE_OVERRUN          = NewRpcError(http.StatusBadRequest, 100080, "验证码发送次数超出限制")
 	ERR_SMS_ERROR_TO_EMAIL        = NewRpcError(http.StatusBadRequest, 100081, "短信发送失败，请改用邮箱验证")
 	ERR_RAND_PHONE_CODE_INVALID   = NewRpcError(http.StatusBadRequest, 100082, "验证码生成失败")
+	ERR_VERIFY_PURPOSE_INVALID    = NewRpcError(http.StatusBadRequest, 100083, "当前操作不支持此验证码用途")
+	ERR_VERIFY_CONTACT_TYPE       = NewRpcError(http.StatusBadRequest, 100084, "联系方式类型与验证码用途不匹配")
+	ERR_VERIFY_CONTACT_MISMATCH   = NewRpcError(http.StatusBadRequest, 100085, "请输入当前账号已绑定的手机号或邮箱")
+	ERR_VERIFY_CODE_OWNER         = NewRpcError(http.StatusBadRequest, 100086, "验证码与当前账号不匹配，请重新获取")
+	ERR_ACCOUNT_BANNED            = NewRpcError(http.StatusForbidden, 100087, "账号已被封禁")
 )
 
 // 联系人错误使用 200xxx 码段。
@@ -174,6 +179,11 @@ var knownErrors = []*RpcError{
 	ERR_PASSWORD_NOT_SET,
 	ERR_PASSWORD_UNCHANGED,
 	ERR_USER_NOT_EXISTED,
+	ERR_VERIFY_PURPOSE_INVALID,
+	ERR_VERIFY_CONTACT_TYPE,
+	ERR_VERIFY_CONTACT_MISMATCH,
+	ERR_VERIFY_CODE_OWNER,
+	ERR_ACCOUNT_BANNED,
 	ERR_FRIEND_ALREADY_EXISTS,
 	ERR_FRIEND_APPLY_NOT_FOUND,
 	ERR_FOLLOW_ALREADY_EXISTS,

@@ -34,6 +34,11 @@ func (d *UserDao) GetUserIdByPhoneOrEmail(ctx context.Context, phoneNumber strin
 
 	return &v, err
 }
+func (d *UserDao) GetUserById(ctx context.Context, id int64) (*model.UserInfo, error) {
+	var v model.UserInfo
+	err := d.DB(ctx).Where("id = ?", id).Take(&v).Error
+	return &v, err
+}
 
 // CreateUserInfo 向用户表写入一条新记录。
 func (d *UserDao) CreateUserInfo(ctx context.Context, v *model.UserInfo) error {

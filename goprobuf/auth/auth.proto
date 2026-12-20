@@ -59,12 +59,23 @@ message CheckAccessTokenResp {
   int64 tokenExpiresAt = 5;
 }
 
+message VerifyTokenReq{
+  string number = 1;
+  int64 codeType = 2;
+  string code = 3;
+}
+
+message VerifyTokenResp{
+  string verifyToken = 1;
+  int64 expiresAt = 2;
+}
+
 service auth {
   rpc NumberLogin(NumberLoginReq) returns (TokenResp);
   rpc Register(RegisterReq) returns (TokenResp);
   rpc SendCode(SendCodeReq) returns (SendCodeResp);
   rpc RefreshImUserSig(ImUserSigReq) returns (ImUserSigResp);
   rpc RefreshToken(RefreshTokenReq) returns (TokenResp);
-  rpc CheckAccessToken(CheckAccessTokenReq)
-      returns (CheckAccessTokenResp);
+  rpc CheckAccessToken(CheckAccessTokenReq)returns (CheckAccessTokenResp);
+  rpc VerifyToken (VerifyTokenReq) returns (VerifyTokenResp);
 }

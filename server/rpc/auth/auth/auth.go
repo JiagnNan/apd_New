@@ -24,6 +24,8 @@ type (
 	SendCodeReq          = authpb.SendCodeReq
 	SendCodeResp         = authpb.SendCodeResp
 	TokenResp            = authpb.TokenResp
+	VerifyTokenReq       = authpb.VerifyTokenReq
+	VerifyTokenResp      = authpb.VerifyTokenResp
 
 	Auth interface {
 		NumberLogin(ctx context.Context, in *NumberLoginReq, opts ...grpc.CallOption) (*TokenResp, error)
@@ -32,6 +34,7 @@ type (
 		RefreshImUserSig(ctx context.Context, in *ImUserSigReq, opts ...grpc.CallOption) (*ImUserSigResp, error)
 		RefreshToken(ctx context.Context, in *RefreshTokenReq, opts ...grpc.CallOption) (*TokenResp, error)
 		CheckAccessToken(ctx context.Context, in *CheckAccessTokenReq, opts ...grpc.CallOption) (*CheckAccessTokenResp, error)
+		VerifyToken(ctx context.Context, in *VerifyTokenReq, opts ...grpc.CallOption) (*VerifyTokenResp, error)
 	}
 
 	defaultAuth struct {
@@ -73,4 +76,9 @@ func (m *defaultAuth) RefreshToken(ctx context.Context, in *RefreshTokenReq, opt
 func (m *defaultAuth) CheckAccessToken(ctx context.Context, in *CheckAccessTokenReq, opts ...grpc.CallOption) (*CheckAccessTokenResp, error) {
 	client := authpb.NewAuthClient(m.cli.Conn())
 	return client.CheckAccessToken(ctx, in, opts...)
+}
+
+func (m *defaultAuth) VerifyToken(ctx context.Context, in *VerifyTokenReq, opts ...grpc.CallOption) (*VerifyTokenResp, error) {
+	client := authpb.NewAuthClient(m.cli.Conn())
+	return client.VerifyToken(ctx, in, opts...)
 }

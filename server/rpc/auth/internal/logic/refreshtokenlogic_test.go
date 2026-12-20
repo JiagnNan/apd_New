@@ -12,6 +12,7 @@ import (
 	"github.com/JiagnNan/apd_New/commonlib/rediskey"
 	"github.com/JiagnNan/apd_New/commonlib/redisx"
 	authdao "github.com/JiagnNan/apd_New/server/dao/auth"
+	userdao "github.com/JiagnNan/apd_New/server/dao/user"
 	"github.com/JiagnNan/apd_New/server/rpc/auth/authpb"
 	"github.com/JiagnNan/apd_New/server/rpc/auth/internal/svc"
 	"github.com/JiagnNan/apd_New/server/service/auth"
@@ -60,7 +61,7 @@ func newRefreshFixture(t *testing.T) *refreshFixture {
 	if err != nil {
 		t.Fatal(err)
 	}
-	service := auth.NewAuthSvc(authdao.NewAuthDao(db), sessions, tokens)
+	service := auth.NewAuthSvc(authdao.NewAuthDao(db), userdao.NewUserDao(db), sessions, tokens)
 	login, err := service.CreateSession(t.Context(), 42, "web")
 	if err != nil {
 		t.Fatal(err)

@@ -45,7 +45,7 @@ func (s *AuthSvc) RefreshToken(ctx context.Context, raw string) (*jwt.TokenPair,
 	if err != nil {
 		return nil, errorx.ERR_AUTH_KEY_INVALID
 	}
-	active, err := s.userDao.IsAccountActive(ctx, claims.UserID)
+	active, err := s.authDao.IsAccountActive(ctx, claims.UserID)
 	if err != nil {
 		return nil, errorx.ERR_SERVER_INTERNAL
 	}
@@ -68,4 +68,8 @@ func (s *AuthSvc) RefreshToken(ctx context.Context, raw string) (*jwt.TokenPair,
 		return nil, errorx.ERR_SESSION_REVOKED
 	}
 	return &pair, nil
+}
+
+func (s *AuthSvc) CheckAccessToken(ctx context.Context, raw string) (*jwt.Claims, error) {
+	return nil, nil
 }

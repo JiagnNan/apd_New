@@ -52,3 +52,8 @@ func (s *AuthServer) CheckAccessToken(ctx context.Context, in *authpb.CheckAcces
 	l := logic.NewCheckAccessTokenLogic(ctx, s.svcCtx)
 	return l.CheckAccessToken(in)
 }
+
+func (s *AuthServer) VerifyToken(ctx context.Context, in *authpb.VerifyTokenReq) (*authpb.VerifyTokenResp, error) {
+	l := logic.NewVerifyTokenLogic(ctx, s.svcCtx)
+	return l.VerifyToken(in)
+}

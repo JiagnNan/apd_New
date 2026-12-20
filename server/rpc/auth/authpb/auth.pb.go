@@ -597,6 +597,118 @@ func (x *CheckAccessTokenResp) GetTokenExpiresAt() int64 {
 	return 0
 }
 
+type VerifyTokenReq struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Number        string                 `protobuf:"bytes,1,opt,name=number,proto3" json:"number,omitempty"`
+	CodeType      int64                  `protobuf:"varint,2,opt,name=codeType,proto3" json:"codeType,omitempty"`
+	Code          string                 `protobuf:"bytes,3,opt,name=code,proto3" json:"code,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *VerifyTokenReq) Reset() {
+	*x = VerifyTokenReq{}
+	mi := &file_auth_auth_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *VerifyTokenReq) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*VerifyTokenReq) ProtoMessage() {}
+
+func (x *VerifyTokenReq) ProtoReflect() protoreflect.Message {
+	mi := &file_auth_auth_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use VerifyTokenReq.ProtoReflect.Descriptor instead.
+func (*VerifyTokenReq) Descriptor() ([]byte, []int) {
+	return file_auth_auth_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *VerifyTokenReq) GetNumber() string {
+	if x != nil {
+		return x.Number
+	}
+	return ""
+}
+
+func (x *VerifyTokenReq) GetCodeType() int64 {
+	if x != nil {
+		return x.CodeType
+	}
+	return 0
+}
+
+func (x *VerifyTokenReq) GetCode() string {
+	if x != nil {
+		return x.Code
+	}
+	return ""
+}
+
+type VerifyTokenResp struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	VerifyToken   string                 `protobuf:"bytes,1,opt,name=verifyToken,proto3" json:"verifyToken,omitempty"`
+	ExpiresAt     int64                  `protobuf:"varint,2,opt,name=expiresAt,proto3" json:"expiresAt,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *VerifyTokenResp) Reset() {
+	*x = VerifyTokenResp{}
+	mi := &file_auth_auth_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *VerifyTokenResp) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*VerifyTokenResp) ProtoMessage() {}
+
+func (x *VerifyTokenResp) ProtoReflect() protoreflect.Message {
+	mi := &file_auth_auth_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use VerifyTokenResp.ProtoReflect.Descriptor instead.
+func (*VerifyTokenResp) Descriptor() ([]byte, []int) {
+	return file_auth_auth_proto_rawDescGZIP(), []int{11}
+}
+
+func (x *VerifyTokenResp) GetVerifyToken() string {
+	if x != nil {
+		return x.VerifyToken
+	}
+	return ""
+}
+
+func (x *VerifyTokenResp) GetExpiresAt() int64 {
+	if x != nil {
+		return x.ExpiresAt
+	}
+	return 0
+}
+
 var File_auth_auth_proto protoreflect.FileDescriptor
 
 const file_auth_auth_proto_rawDesc = "" +
@@ -638,14 +750,22 @@ const file_auth_auth_proto_rawDesc = "" +
 	"\bplatform\x18\x02 \x01(\tR\bplatform\x12\x1c\n" +
 	"\tsessionId\x18\x03 \x01(\tR\tsessionId\x12\x10\n" +
 	"\x03jti\x18\x04 \x01(\tR\x03jti\x12&\n" +
-	"\x0etokenExpiresAt\x18\x05 \x01(\x03R\x0etokenExpiresAt2\xdf\x02\n" +
+	"\x0etokenExpiresAt\x18\x05 \x01(\x03R\x0etokenExpiresAt\"X\n" +
+	"\x0eVerifyTokenReq\x12\x16\n" +
+	"\x06number\x18\x01 \x01(\tR\x06number\x12\x1a\n" +
+	"\bcodeType\x18\x02 \x01(\x03R\bcodeType\x12\x12\n" +
+	"\x04code\x18\x03 \x01(\tR\x04code\"Q\n" +
+	"\x0fVerifyTokenResp\x12 \n" +
+	"\vverifyToken\x18\x01 \x01(\tR\vverifyToken\x12\x1c\n" +
+	"\texpiresAt\x18\x02 \x01(\x03R\texpiresAt2\x9b\x03\n" +
 	"\x04auth\x124\n" +
 	"\vNumberLogin\x12\x14.auth.NumberLoginReq\x1a\x0f.auth.TokenResp\x12.\n" +
 	"\bRegister\x12\x11.auth.RegisterReq\x1a\x0f.auth.TokenResp\x121\n" +
 	"\bSendCode\x12\x11.auth.SendCodeReq\x1a\x12.auth.SendCodeResp\x12;\n" +
 	"\x10RefreshImUserSig\x12\x12.auth.ImUserSigReq\x1a\x13.auth.ImUserSigResp\x126\n" +
 	"\fRefreshToken\x12\x15.auth.RefreshTokenReq\x1a\x0f.auth.TokenResp\x12I\n" +
-	"\x10CheckAccessToken\x12\x19.auth.CheckAccessTokenReq\x1a\x1a.auth.CheckAccessTokenRespB4Z2github.com/JiagnNan/apd_New/server/rpc/auth/authpbb\x06proto3"
+	"\x10CheckAccessToken\x12\x19.auth.CheckAccessTokenReq\x1a\x1a.auth.CheckAccessTokenResp\x12:\n" +
+	"\vVerifyToken\x12\x14.auth.VerifyTokenReq\x1a\x15.auth.VerifyTokenRespB4Z2github.com/JiagnNan/apd_New/server/rpc/auth/authpbb\x06proto3"
 
 var (
 	file_auth_auth_proto_rawDescOnce sync.Once
@@ -659,7 +779,7 @@ func file_auth_auth_proto_rawDescGZIP() []byte {
 	return file_auth_auth_proto_rawDescData
 }
 
-var file_auth_auth_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
+var file_auth_auth_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
 var file_auth_auth_proto_goTypes = []any{
 	(*NumberLoginReq)(nil),       // 0: auth.NumberLoginReq
 	(*RegisterReq)(nil),          // 1: auth.RegisterReq
@@ -671,25 +791,29 @@ var file_auth_auth_proto_goTypes = []any{
 	(*RefreshTokenReq)(nil),      // 7: auth.RefreshTokenReq
 	(*CheckAccessTokenReq)(nil),  // 8: auth.CheckAccessTokenReq
 	(*CheckAccessTokenResp)(nil), // 9: auth.CheckAccessTokenResp
+	(*VerifyTokenReq)(nil),       // 10: auth.VerifyTokenReq
+	(*VerifyTokenResp)(nil),      // 11: auth.VerifyTokenResp
 }
 var file_auth_auth_proto_depIdxs = []int32{
-	0, // 0: auth.auth.NumberLogin:input_type -> auth.NumberLoginReq
-	1, // 1: auth.auth.Register:input_type -> auth.RegisterReq
-	2, // 2: auth.auth.SendCode:input_type -> auth.SendCodeReq
-	5, // 3: auth.auth.RefreshImUserSig:input_type -> auth.ImUserSigReq
-	7, // 4: auth.auth.RefreshToken:input_type -> auth.RefreshTokenReq
-	8, // 5: auth.auth.CheckAccessToken:input_type -> auth.CheckAccessTokenReq
-	4, // 6: auth.auth.NumberLogin:output_type -> auth.TokenResp
-	4, // 7: auth.auth.Register:output_type -> auth.TokenResp
-	3, // 8: auth.auth.SendCode:output_type -> auth.SendCodeResp
-	6, // 9: auth.auth.RefreshImUserSig:output_type -> auth.ImUserSigResp
-	4, // 10: auth.auth.RefreshToken:output_type -> auth.TokenResp
-	9, // 11: auth.auth.CheckAccessToken:output_type -> auth.CheckAccessTokenResp
-	6, // [6:12] is the sub-list for method output_type
-	0, // [0:6] is the sub-list for method input_type
-	0, // [0:0] is the sub-list for extension type_name
-	0, // [0:0] is the sub-list for extension extendee
-	0, // [0:0] is the sub-list for field type_name
+	0,  // 0: auth.auth.NumberLogin:input_type -> auth.NumberLoginReq
+	1,  // 1: auth.auth.Register:input_type -> auth.RegisterReq
+	2,  // 2: auth.auth.SendCode:input_type -> auth.SendCodeReq
+	5,  // 3: auth.auth.RefreshImUserSig:input_type -> auth.ImUserSigReq
+	7,  // 4: auth.auth.RefreshToken:input_type -> auth.RefreshTokenReq
+	8,  // 5: auth.auth.CheckAccessToken:input_type -> auth.CheckAccessTokenReq
+	10, // 6: auth.auth.VerifyToken:input_type -> auth.VerifyTokenReq
+	4,  // 7: auth.auth.NumberLogin:output_type -> auth.TokenResp
+	4,  // 8: auth.auth.Register:output_type -> auth.TokenResp
+	3,  // 9: auth.auth.SendCode:output_type -> auth.SendCodeResp
+	6,  // 10: auth.auth.RefreshImUserSig:output_type -> auth.ImUserSigResp
+	4,  // 11: auth.auth.RefreshToken:output_type -> auth.TokenResp
+	9,  // 12: auth.auth.CheckAccessToken:output_type -> auth.CheckAccessTokenResp
+	11, // 13: auth.auth.VerifyToken:output_type -> auth.VerifyTokenResp
+	7,  // [7:14] is the sub-list for method output_type
+	0,  // [0:7] is the sub-list for method input_type
+	0,  // [0:0] is the sub-list for extension type_name
+	0,  // [0:0] is the sub-list for extension extendee
+	0,  // [0:0] is the sub-list for field type_name
 }
 
 func init() { file_auth_auth_proto_init() }
@@ -703,7 +827,7 @@ func file_auth_auth_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_auth_auth_proto_rawDesc), len(file_auth_auth_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   10,
+			NumMessages:   12,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

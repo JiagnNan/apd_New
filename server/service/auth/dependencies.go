@@ -1,15 +1,22 @@
 package auth
 
 import (
-	model "github.com/JiagnNan/apd_New/server/model/auth"
+	auth "github.com/JiagnNan/apd_New/server/model/auth"
+	model "github.com/JiagnNan/apd_New/server/model/user"
 	"golang.org/x/net/context"
 )
 
 type AuthCodeRepository interface {
-	GetAuthCode(ctx context.Context, phoneNumber string, codeType model.CodeType) (*model.AuthCode, error)
-	SaveAuthCode(ctx context.Context, authCode *model.AuthCode) error
-	DeleteAuthCode(ctx context.Context, phoneNumber string, codeType model.CodeType) error
-	ConsumeAuthCode(ctx context.Context, code *model.AuthCode) bool
-	Login(ctx context.Context, authLogin *model.AuthLogin) error
+	GetAuthCode(ctx context.Context, phoneNumber string, codeType auth.CodeType) (*auth.AuthCode, error)
+	SaveAuthCode(ctx context.Context, authCode *auth.AuthCode) error
+	DeleteAuthCode(ctx context.Context, phoneNumber string, codeType auth.CodeType) error
+	ConsumeAuthCode(ctx context.Context, code *auth.AuthCode) bool
+	Login(ctx context.Context, authLogin *auth.AuthLogin) error
 	IsAccountActive(ctx context.Context, userID int64) (bool, error)
+	ConsumeVerifyToken(ctx context.Context, info *auth.VerifyTokenUsed) (bool, error)
+}
+
+type UserRepository interface {
+	GetUserIdByPhoneOrEmail(ctx context.Context, phoneNumber string) (*model.UserInfo, error)
+	GetUserById(ctx context.Context, id int64) (*model.UserInfo, error)
 }
