@@ -51,6 +51,18 @@ type RefreshTokenReq {
     RefreshToken string `json:"refreshToken"` // 仅可成功使用一次，无需携带 AccessToken
 }
 
+type VerifyTokenReq {
+    number string `json:"number"`
+    code string `json:"code"`
+    code_type int64 `json:"codeType"`
+}
+type VerifyTokenResp {
+    verify_token string `json:"verifyToken"`
+    expires_at int64 `json:"expiresAt"`
+}
+
+
+
 
 @server (
     group: auth
@@ -83,7 +95,16 @@ service main-api {
     @doc "刷新腾讯 IM 登录凭证"
     @handler RefreshImUserSig
     post /userSig/refresh returns (ImUserSigResp)
-
-
 }
 
+
+@server (
+    group: auth
+    prefix: /api/v1/auth
+    middleware: AuthMiddleware
+)
+service main-api {
+    @doc "verify_token"
+    @handler VerifyToken
+    post /verifyToken (VerifyTokenReq) returns (VerifyTokenResp)
+}

@@ -46,3 +46,14 @@ type TokenResp struct {
 	RefreshTokenExpireAt int64  `json:"refreshTokenExpireAt"` // 刷新 Token 过期时间，Unix 秒
 	Jti                  string `json:"jti"`                  // 本次签发的访问令牌唯一标识
 }
+
+type VerifyTokenReq struct {
+	Number    string `json:"number"`
+	Code      string `json:"code"`
+	Code_type int64  `json:"codeType"`
+}
+
+type VerifyTokenResp struct {
+	Verify_token string `json:"verifyToken"`
+	Expires_at   int64  `json:"expiresAt"`
+}
