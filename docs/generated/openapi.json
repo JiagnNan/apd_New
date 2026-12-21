@@ -14,6 +14,173 @@
   },
   "openapi": "3.0.3",
   "paths": {
+    "/api/v1/auth/hasPassword": {
+      "post": {
+        "description": "使用当前用户的 Bearer 访问令牌。请求体可留空或传 {}，无需传 userId。读取 data.hasPassword，未设置或已删除时返回 false。",
+        "operationId": "HasPassword",
+        "parameters": [
+          {
+            "example": "1.0.0",
+            "in": "header",
+            "name": "X-App-Version",
+            "required": false,
+            "schema": {
+              "default": "1.0.0",
+              "type": "string"
+            }
+          },
+          {
+            "example": "PC",
+            "in": "header",
+            "name": "X-Device-Model",
+            "required": false,
+            "schema": {
+              "default": "PC",
+              "type": "string"
+            }
+          },
+          {
+            "example": "zh-CN",
+            "in": "header",
+            "name": "X-Lang-Code",
+            "required": false,
+            "schema": {
+              "default": "zh-CN",
+              "type": "string"
+            }
+          },
+          {
+            "example": "zh-CN",
+            "in": "header",
+            "name": "X-Lang-Pack",
+            "required": false,
+            "schema": {
+              "default": "zh-CN",
+              "type": "string"
+            }
+          },
+          {
+            "example": "web",
+            "in": "header",
+            "name": "X-Platform",
+            "required": false,
+            "schema": {
+              "default": "web",
+              "enum": [
+                "web",
+                "android",
+                "ios"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "example": "zh-CN",
+            "in": "header",
+            "name": "X-System-Lang-Code",
+            "required": false,
+            "schema": {
+              "default": "zh-CN",
+              "type": "string"
+            }
+          },
+          {
+            "example": "Windows",
+            "in": "header",
+            "name": "X-System-Version",
+            "required": false,
+            "schema": {
+              "default": "Windows",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "data": {
+                    "hasPassword": true
+                  },
+                  "msg": "SUCCESS"
+                },
+                "schema": {
+                  "example": {
+                    "code": 200,
+                    "data": {
+                      "hasPassword": true
+                    },
+                    "msg": "SUCCESS"
+                  },
+                  "properties": {
+                    "code": {
+                      "description": "业务成功码",
+                      "enum": [
+                        200
+                      ],
+                      "example": 200,
+                      "format": "int32",
+                      "type": "integer"
+                    },
+                    "data": {
+                      "example": {
+                        "hasPassword": true
+                      },
+                      "properties": {
+                        "hasPassword": {
+                          "description": "true 表示有未删除的登录密码记录，false 表示未设置或已删除",
+                          "example": true,
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "hasPassword"
+                      ],
+                      "type": "object"
+                    },
+                    "msg": {
+                      "description": "业务提示信息",
+                      "example": "SUCCESS",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "msg",
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "成功"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 500001,
+                  "data": null,
+                  "msg": "服务器内部错误"
+                }
+              }
+            },
+            "description": "业务错误示例，实际响应以网关为准"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "summary": "查询是否设置登录密码",
+        "tags": [
+          "认证管理"
+        ]
+      }
+    },
     "/api/v1/auth/login": {
       "post": {
         "operationId": "NumberLogin",

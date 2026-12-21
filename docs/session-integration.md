@@ -1,4 +1,4 @@
-# 会话管理 · 刷新 AccessToken 和 RefreshToken
+# 会话管理 · 刷新凭证与退出登录
 
 [联调首页](README.md) · [账号认证](auth-integration.md) · [腾讯 IM](im-integration.md)
 
@@ -95,3 +95,23 @@ HTTP 200，响应头包含 `Cache-Control: no-store`。示例对应登录后 30 
 后端排查时可在测试环境检查 `auth:session:<用户ID>:<平台>`。刷新成功后 `sid`、`refreshExpireAt` 和设备信息保持不变，`accessHash`、`refreshHash` 同时更新，键的剩余有效期继续递减。当前 [Redis 更新逻辑](../server/dao/auth/session.go) 使用 `SET ... KEEPTTL`。
 
 旧访问令牌会被检查 Redis 会话哈希的接口拒绝，例如启用后的 [IM 签名接口](im-integration.md)。只检查 JWT 签名和过期时间的接口仍可能接受尚未到期的旧访问令牌。
+
+## 退出登录
+
+`POST /api/v1/auth/logout` 需要当前会话的访问令牌。请求体必填布尔值 `isAll`，当前平台由令牌确定。
+
+~~~bash
+curl -X POST http://127.0.0.1:8888/api/v1/auth/logout \
+  -H "Authorization: Bearer $ACCESS_TOKEN" \
+  -H 'Content-Type: application/json' \
+  --data '{"isAll":false}'
+~~~
+
+成功响应为 `{"code":200,"msg":"SUCCESS","data":{}}`。清除对应会话的本地登录凭证，防止之前发起的刷新请求重新写回旧会话。
+
+| 验收步骤 | 预期结果 |
+| --- | --- |
+| 同一账号在 Web 和 Android 登录，Web 提交 `false` | Web 旧访问令牌和刷新令牌均失效，Android 可继续刷新 |
+| 使用 Android 最新访问令牌提交 `true` | 同一账号 Web、Android、iOS 已有会话全部失效，其他账号不受影响 |
+| 使用已退出会话的访问令牌再次请求 | HTTP 401 |
+| 有效会话下缺少 `isAll` 或传入字符串 `"false"` | HTTP 400，业务码 `900001`，保留原会话 |

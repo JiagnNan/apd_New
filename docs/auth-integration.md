@@ -27,7 +27,7 @@
 | 字段 | 用在哪个请求 | 填写规则 |
 | --- | --- | --- |
 | `number` | 发码、注册、登录 | 邮箱或带国际区号的手机号，如 `84912113260`。客户端先去掉首尾空白，两次请求使用同一账号。手机号建议直接传区号和号码组成的数字串 |
-| `codeType` | 发码 | `"1"` 登录，`"2"` 注册。注意引号和大写 `T` |
+| `codeType` | 发码 | 字符串，`"1"` 登录、`"2"` 注册、`"3"` 换绑手机、`"4"` 换绑邮箱、`"5"` 设置密码、`"6"` 修改密码、`"7"` 忘记密码。场景枚举不代表对应业务均已上线 |
 | `code` | 注册、登录 | 5 位数字字符串，如 `"01234"`。输入框保留前导零，避免转成数字 |
 
 ## 1. 发送验证码
@@ -136,6 +136,50 @@ JavaScript 判断访问令牌是否过期可用 `Date.now() >= data.accessTokenE
 ## 5. 刷新会话
 
 访问令牌过期后，若 `refreshToken` 仍有效，可调用 `POST /api/v1/auth/refreshToken` 换取两个新令牌。服务端保留原会话截止时间。完整请求、到期示例和并发处理见 [会话管理联调](session-integration.md)。
+
+## 校验验证码并签发凭证
+
+`POST /api/v1/auth/verifyToken` 需要登录。以首次设置密码为例，先向已绑定的测试邮箱调用 `sendCode`，传 `{"number":"qa-auth@example.com","codeType":"5"}`。收到验证码后，使用同一个账号和对应的**整数**用途校验。
+
+~~~bash
+curl -X POST http://127.0.0.1:8888/api/v1/auth/verifyToken \
+  -H "Authorization: Bearer $ACCESS_TOKEN" \
+  -H 'Content-Type: application/json' \
+  --data '{"number":"qa-auth@example.com","code":"01234","codeType":5}'
+~~~
+
+成功后读取 `data.verifyToken` 和 `data.expiresAt`（Unix 秒）。验证码已消费，签发的凭证在 5 分钟内供同一用户的同一用途使用。该步骤不改变密码或绑定关系，也不会刷新登录会话。
+
+| 用途 | 校验时的 codeType | 验证对象 |
+| --- | --- | --- |
+| 换绑手机号、换绑邮箱 | 3、4 | 分别填写当前已绑定的旧手机号、旧邮箱 |
+| 首次设置、修改密码 | 5、6 | 当前已绑定的手机号或邮箱 |
+
+不支持的用途返回 `100083`，联系方式类型错误返回 `100084`，与当前绑定不符返回 `100085`，验证码归属不符返回 `100086`。忘记密码的用途 7 不走此接口。
+
+## 查询密码状态
+
+`POST /api/v1/auth/hasPassword` 根据访问令牌查询当前用户。请求体可留空或传 `{}`，额外传入的 `userId` 不会改变查询对象。
+
+登录后在 Apifox 的 Bearer Token 中填写 `{{accessToken}}`。无需提交密码或验证凭证。
+
+~~~bash
+curl -X POST http://127.0.0.1:8888/api/v1/auth/hasPassword \
+  -H "Authorization: Bearer $ACCESS_TOKEN" \
+  -H 'Content-Type: application/json' \
+  --data '{}'
+~~~
+
+预期成功响应示例为 `{"code":200,"msg":"SUCCESS","data":{"hasPassword":false}}`。
+
+| 测试条件 | 预期结果 |
+| --- | --- |
+| 当前用户有记录且 `deleted=0` | `data.hasPassword` 为 `true` |
+| 当前用户没有记录或 `deleted=1` | `data.hasPassword` 为 `false` |
+| 未携带有效登录凭证 | HTTP 401 |
+| 数据库查询异常 | HTTP 500，不应引导用户设置密码 |
+
+前端仅在字段为布尔值时决定展示“设置密码”或“修改密码”。若 `data` 为 `null` 或字段缺失，应提示状态获取失败。
 
 ## 6. 错误处理与验收
 

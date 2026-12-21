@@ -1,17 +1,17 @@
 # APD 密码管理开发清单
 
-按 `apd.xmind` 的密码管理流程整理。代码基线为 `feature/PassWord` 的 `d573fdb`。下文的密码接口、表结构和新增文件均为开发建议，尚未实现。
+按 `apd.xmind` 的密码管理流程整理。已注册的接口以[联调首页](README.md)为准，其余路由为开发建议。
 
-**当前进度**　分支已同步。先在 [server/apd.sql](../server/apd.sql) 设计 `user_password`，再写 Model 和 DAO。第一个需要打通的接口是查询当前用户是否已设置密码。
+**当前进度**　[查询密码状态](auth-integration.md#查询密码状态)已通过链路测试。下一步处理发码接口中的明文验证码，再接入首次设置密码。
 
 ## 1. 开发顺序
 
 | 进度 | 阶段 | 完成标志 |
 | --- | --- | --- |
 | [x] | 同步分支 | 当前分支已包含 VerifyToken 和 Logout |
-| [ ] | 密码表、Model 和 DAO | 每名用户最多一条密码记录，并发首次设置不会覆盖已有密码 |
-| [ ] | 密码公共工具 | 能校验格式、生成哈希、比对密码 |
-| [ ] | 查询密码状态 | 登录用户能获取自己的 `hasPassword` |
+| [x] | 密码表、Model 和 DAO | 已定义用户唯一索引及按旧哈希更新的方法 |
+| [x] | 密码公共工具 | 能校验格式、生成哈希、比对密码 |
+| [x] | 查询密码状态 | 登录用户能获取自己的 `hasPassword` |
 | [ ] | 首次设置密码 | 一次性消费用途 5 的凭证并保存密码哈希 |
 | [ ] | 手机号或邮箱密码登录 | 密码校验成功后建立会话，返回登录凭证 |
 | [ ] | 修改密码 | 校验旧密码和用途 6 的凭证，更新密码并撤销全部会话 |
@@ -21,23 +21,26 @@
 
 ### 2.1 设计密码表
 
-| 字段 | 建议类型 | 用途 |
+| 字段 | 当前定义 | 用途 |
 | --- | --- | --- |
-| `user_id` | `BIGINT PRIMARY KEY` | 关联 `user_info.id`，保证每名用户最多一条记录 |
+| `id` | `BIGINT PRIMARY KEY AUTO_INCREMENT` | 自增主键 |
+| `user_id` | `BIGINT NOT NULL` | 关联 `user_info.id`，唯一索引 `uk_user_id` 保证每名用户最多一条记录 |
 | `password_hash` | `VARCHAR(255) NOT NULL` | 保存密码哈希，禁止保存明文 |
+| `deleted` | `TINYINT UNSIGNED NOT NULL DEFAULT 0` | 0 为有效，1 为已删除 |
 | `created_at` | `TIMESTAMP` | 首次设置时间 |
 | `updated_at` | `TIMESTAMP` | 最近一次修改时间 |
 
-XMind 里有软删除和首次插入两种写法。现阶段没有删除密码的业务，建议用“无记录”表示尚未设置。首次设置使用 `INSERT`，重复插入返回“已设置登录密码”，避免并发请求覆盖密码。
+[建表语句](../server/apd.sql) 对 `user_id` 有唯一约束。无记录时用 `INSERT`，已有有效记录时返回“已设置登录密码”。已删除记录仍占用唯一索引，重新设置时需要单独设计带 `deleted=1` 条件的恢复操作，当前 `UpdatePassword` 只更新有效记录。
 
 ### 2.2 按文件编写
 
-- [ ] 在 `server/model/auth/password.go` 定义 `UserPassword` 和 `TableName()`。密码哈希不参与 JSON 输出。
-- [ ] 在 `server/dao/auth/password.go` 编写 `GetPasswordByUserId`、`CreatePassword`、`UpdatePassword`。查询区分记录不存在和数据库异常。更新时按用户 ID 和旧哈希限定记录，检查影响行数，防止并发覆盖。
-- [ ] 在 [dependencies.go](../server/service/auth/dependencies.go) 声明 Service 需要的存储方法，按现有方式注入依赖。
-- [ ] 在 `commonlib/utils/password/password.go` 封装 `ValidatePassword`、`HashPassword`、`ComparePassword`，并为格式边界、错误密码和异常哈希编写测试。
+- [x] 在 [Model](../server/model/auth/password.go) 定义 `UserPassword` 和 `TableName()`。密码哈希不参与 JSON 输出。
+- [x] 在 [DAO](../server/dao/auth/password.go) 编写 `GetPasswordByUserId`、`CreatePassword`、`UpdatePassword`。按用户 ID 查询时会返回已删除记录，Service 需要检查状态。
+- [x] 在 [dependencies.go](../server/service/auth/dependencies.go) 声明 Service 需要的存储方法，按现有方式注入依赖。
+- [x] 在 [密码工具](../commonlib/utils/password/password.go) 封装 `ValidatePassword`、`HashPassword`、`ComparePassword`。
+- [ ] 为格式边界、错误密码和异常哈希补充可重复执行的单元测试。
 
-**待确认的密码规则**　XMind 暂定 7～16 位，必须包含字母和数字，允许特殊字符。建议放宽长度上限，明确空格和长度的计算方式。保留用户输入的原始密码，避免使用 `TrimSpace` 静默改变密码。账号可以规范化，密码按原值比对。按 XMind 选用 bcrypt 时，生成哈希前还要检查输入不超过 72 字节，多字节字符要单独测试。
+**当前密码规则**　7～16 位可见 ASCII 字符，必须包含字母和数字，允许特殊字符，拒绝空格。保留用户输入的原始密码，避免使用 `TrimSpace` 静默改变密码。
 
 ## 3. 接口规划
 
@@ -45,7 +48,7 @@ XMind 里有软删除和首次插入两种写法。现阶段没有删除密码�
 
 | 功能 | 方法与路径 | 需要登录 | 请求字段 | 成功结果 |
 | --- | --- | --- | --- | --- |
-| 查询密码状态 | `GET /hasPassword` | 是 | 无 | `hasPassword` |
+| 查询密码状态 | `POST /hasPassword` | 是 | 无 | `hasPassword` |
 | 首次设置 | `POST /setPassword` | 是 | `verifyToken`、`password`、`confirmPassword` | 空对象 |
 | 密码登录 | `POST /passwordLogin` | 否 | `number`、`password`，请求头带 `X-Platform` | 复用 `TokenResp` |
 | 修改密码 | `POST /changePassword` | 是 | `verifyToken`、`oldPassword`、`newPassword`、`confirmPassword` | 重新登录 |
@@ -71,7 +74,7 @@ XMind 里有软删除和首次插入两种写法。现阶段没有删除密码�
 ### 4.1 查询是否设置密码
 
 1. 从元数据读取当前用户 ID，查询密码记录。
-2. 有记录返回 `hasPassword: true`，无记录返回 `false`，数据库异常返回服务错误。
+2. 有记录且 `deleted=0` 返回 `hasPassword: true`，无记录或已删除返回 `false`，数据库异常返回服务错误。
 
 **验收**　新用户为 `false`，设置后为 `true`。无登录凭证时拒绝访问。响应中不出现密码哈希。
 

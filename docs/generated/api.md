@@ -2,6 +2,35 @@
 
 [公共错误码](errors.md)
 
+## 认证管理 · 查询是否设置登录密码
+
+POST /api/v1/auth/hasPassword · Bearer Token
+
+- header X-App-Version（必填 false）
+- header X-Device-Model（必填 false）
+- header X-Lang-Code（必填 false）
+- header X-Lang-Pack（必填 false）
+- header X-Platform（必填 false）
+- header X-System-Lang-Code（必填 false）
+- header X-System-Version（必填 false）
+
+### 响应示例（application/json）
+
+~~~json
+{
+  "code": 200,
+  "data": {
+    "hasPassword": true
+  },
+  "msg": "SUCCESS"
+}
+~~~
+
+- code (integer) 业务成功码
+- data (object)
+- data.hasPassword (boolean) true 表示有未删除的登录密码记录，false 表示未设置或已删除
+- msg (string) 业务提示信息
+
 ## 认证管理 · 验证码登录
 
 POST /api/v1/auth/login · 公开
