@@ -112,3 +112,37 @@ apdProtectedRequest.interceptors.response.use(
     return apdProtectedRequest.request(config);
   },
 );
+
+// 发送受保护 POST 请求，并按网关统一响应结构解包 data。
+// payload 省略时不发送请求体，用于 IM 这类无参数接口。
+export async function postApdProtected<T>(
+  path: string,
+  payload?: Record<string, unknown>,
+): Promise<T> {
+  try {
+    const response = await apdProtectedRequest.post<ApdResponse<T>>(
+      path,
+      payload,
+    );
+    const body = response.data;
+
+    if (!body || body.code !== 200) {
+      throw new ApdProtectedRequestError(
+        body?.code ?? APD_NETWORK_ERROR_CODE,
+        body?.msg || "",
+        response.status,
+      );
+    }
+
+    if (body.data === null || body.data === undefined) {
+      throw new ApdProtectedRequestError(body.code, body.msg || "", response.status);
+    }
+
+    return body.data;
+  } catch (error) {
+    if (error instanceof ApdProtectedRequestError || isApdSessionExpiredError(error)) {
+      throw error;
+    }
+    throw normalizeProtectedError(error);
+  }
+}

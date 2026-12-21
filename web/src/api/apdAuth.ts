@@ -9,8 +9,8 @@ export interface ApdResponse<T> {
   data: T | null;
 }
 
-// 验证码场景：1 表示登录，2 表示注册。
-export type ApdCodeType = "1" | "2";
+// 验证码场景：1 登录、2 注册、3 换绑手机、4 换绑邮箱、5 设置密码、6 修改密码、7 忘记密码。
+export type ApdCodeType = "1" | "2" | "3" | "4" | "5" | "6" | "7";
 
 // 发送验证码请求参数。
 export interface ApdSendCodePayload {
@@ -76,6 +76,12 @@ export const APD_CODE_SESSION_INVALID = 100011;
 
 // 服务端异常，保留本地凭证避免连续重试。
 export const APD_CODE_SERVER_ERROR = 500001;
+
+// 验证码校验接口的业务码：用途不支持、联系方式类型错误、与当前绑定不符、验证码归属不符。
+export const APD_CODE_VERIFY_PURPOSE_UNSUPPORTED = 100083;
+export const APD_CODE_CONTACT_TYPE_INVALID = 100084;
+export const APD_CODE_CONTACT_MISMATCH = 100085;
+export const APD_CODE_CODE_OWNER_MISMATCH = 100086;
 
 // 认证请求超时时间，单位为毫秒。
 const APD_AUTH_TIMEOUT = 15000;

@@ -1,17 +1,27 @@
-/* 全局样式入口，定义基础重置、字体、主题变量和通用按钮样式。 */
+/* 全局样式入口，定义基础重置、颜色变量与通用按钮、输入框、卡片样式。
+   配色与组件圆角沿用参考项目 Web-pc 的视觉规范。 */
 :root {
-  --apd-primary: #6460ff;
-  --apd-primary-deep: #4540f8;
-  --apd-primary-soft: #f0edff;
-  --apd-text: #2d2852;
-  --apd-text-secondary: #6f6a8d;
-  --apd-border: #dcd8ff;
-  --apd-danger: #d03050;
-  --apd-success: #18a058;
+  /* 主色与强调色 */
+  --apd-primary: #280071;
+  --apd-brand: #6460ff;
+  --apd-brand-light: #d0cfff;
+  /* 文本层级 */
+  --apd-text: #333333;
+  --apd-text-secondary: #666666;
+  --apd-text-muted: #999999;
+  /* 边框与背景 */
+  --apd-border: #e2e6ea;
+  --apd-divider: #e5e7eb;
+  --apd-bg: #f5f7f8;
+  /* 状态色 */
+  --apd-danger: #f0564a;
+  --apd-success: #00a870;
+  /* 主按钮渐变，与参考项目 gradient-button 一致 */
+  --apd-gradient: linear-gradient(36deg, #9975ff 0%, #4540f8 100%);
   font-family:
     "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
   color: var(--apd-text);
-  background: #f7f5ff;
+  background: var(--apd-bg);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
 }
@@ -29,7 +39,8 @@ body,
 
 body {
   min-width: 320px;
-  background: #f7f5ff;
+  background: var(--apd-bg);
+  color: var(--apd-text);
 }
 
 button,
@@ -46,31 +57,89 @@ button:disabled {
 }
 
 a {
-  color: var(--apd-primary);
+  color: var(--apd-brand);
+  text-decoration: none;
 }
 
-/* 主操作按钮，沿用参考项目的紫色渐变风格。 */
-.apd-primary-button {
-  width: 100%;
-  height: 50px;
-  border: 0;
-  border-radius: 12px;
-  background: linear-gradient(135deg, #9975ff 0%, #4540f8 100%);
-  box-shadow: 0 12px 24px rgba(82, 72, 239, 0.24);
-  color: #fff;
-  font-size: 16px;
+/* 通用按钮，高度与圆角对齐参考项目的 40px / 8px。 */
+.apd-btn {
+  display: inline-flex;
+  height: 40px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  padding: 0 18px;
+  font-size: 14px;
   font-weight: 700;
-  letter-spacing: 0.06em;
+  white-space: nowrap;
   transition:
     opacity 160ms ease,
-    transform 160ms ease;
+    border-color 160ms ease,
+    color 160ms ease,
+    background-color 160ms ease;
 }
 
-.apd-primary-button:not(:disabled):active {
-  transform: scale(0.99);
-}
-
-.apd-primary-button:disabled {
-  box-shadow: none;
+.apd-btn:disabled {
   opacity: 0.45;
+}
+
+.apd-btn--primary {
+  border: 0;
+  background: var(--apd-gradient);
+  color: #fff;
+}
+
+.apd-btn--primary:not(:disabled):hover {
+  opacity: 0.9;
+}
+
+.apd-btn--default {
+  border: 1px solid var(--apd-border);
+  background: #fff;
+  color: var(--apd-text);
+}
+
+.apd-btn--default:not(:disabled):hover {
+  border-color: var(--apd-brand);
+  color: var(--apd-brand);
+}
+
+.apd-btn--danger {
+  border: 1px solid #f5b9b4;
+  background: #fff;
+  color: var(--apd-danger);
+}
+
+.apd-btn--danger:not(:disabled):hover {
+  border-color: var(--apd-danger);
+}
+
+/* 通用输入框，高度 50px、圆角 10px，与参考项目 input-height 一致。 */
+.apd-input {
+  width: 100%;
+  height: 50px;
+  border: 1px solid var(--apd-border);
+  border-radius: 10px;
+  outline: 0;
+  padding: 0 16px;
+  background: #fff;
+  color: var(--apd-text);
+  font-size: 15px;
+  transition: border-color 160ms ease;
+}
+
+.apd-input::placeholder {
+  color: var(--apd-text-muted);
+}
+
+.apd-input:focus {
+  border-color: var(--apd-brand);
+}
+
+/* 通用卡片，白底细边框，与参考项目 base-box 保持一致。 */
+.apd-card {
+  border: 1px solid var(--apd-divider);
+  border-radius: 12px;
+  padding: 20px;
+  background: #fff;
 }
