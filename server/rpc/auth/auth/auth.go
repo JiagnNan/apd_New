@@ -16,6 +16,8 @@ import (
 type (
 	CheckAccessTokenReq  = authpb.CheckAccessTokenReq
 	CheckAccessTokenResp = authpb.CheckAccessTokenResp
+	HasPasswordReq       = authpb.HasPasswordReq
+	HasPasswordResp      = authpb.HasPasswordResp
 	ImUserSigReq         = authpb.ImUserSigReq
 	ImUserSigResp        = authpb.ImUserSigResp
 	LogoutReq            = authpb.LogoutReq
@@ -25,6 +27,8 @@ type (
 	RegisterReq          = authpb.RegisterReq
 	SendCodeReq          = authpb.SendCodeReq
 	SendCodeResp         = authpb.SendCodeResp
+	SetPasswordReq       = authpb.SetPasswordReq
+	SetPasswordResp      = authpb.SetPasswordResp
 	TokenResp            = authpb.TokenResp
 	VerifyTokenReq       = authpb.VerifyTokenReq
 	VerifyTokenResp      = authpb.VerifyTokenResp
@@ -41,6 +45,10 @@ type (
 		VerifyToken(ctx context.Context, in *VerifyTokenReq, opts ...grpc.CallOption) (*VerifyTokenResp, error)
 		// 退出登录
 		Logout(ctx context.Context, in *LogoutReq, opts ...grpc.CallOption) (*LogoutResp, error)
+		// 检查是否设置密码
+		HasPassword(ctx context.Context, in *HasPasswordReq, opts ...grpc.CallOption) (*HasPasswordResp, error)
+		// 设置密码
+		SetPassword(ctx context.Context, in *SetPasswordReq, opts ...grpc.CallOption) (*SetPasswordResp, error)
 	}
 
 	defaultAuth struct {
@@ -95,4 +103,16 @@ func (m *defaultAuth) VerifyToken(ctx context.Context, in *VerifyTokenReq, opts 
 func (m *defaultAuth) Logout(ctx context.Context, in *LogoutReq, opts ...grpc.CallOption) (*LogoutResp, error) {
 	client := authpb.NewAuthClient(m.cli.Conn())
 	return client.Logout(ctx, in, opts...)
+}
+
+// 检查是否设置密码
+func (m *defaultAuth) HasPassword(ctx context.Context, in *HasPasswordReq, opts ...grpc.CallOption) (*HasPasswordResp, error) {
+	client := authpb.NewAuthClient(m.cli.Conn())
+	return client.HasPassword(ctx, in, opts...)
+}
+
+// 设置密码
+func (m *defaultAuth) SetPassword(ctx context.Context, in *SetPasswordReq, opts ...grpc.CallOption) (*SetPasswordResp, error) {
+	client := authpb.NewAuthClient(m.cli.Conn())
+	return client.SetPassword(ctx, in, opts...)
 }

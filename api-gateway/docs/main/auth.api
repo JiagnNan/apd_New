@@ -72,7 +72,17 @@ type LogoutReq {
 // LogoutResp 退出成功后无需返回业务数据。
 type LogoutResp {}
 
+type HasPasswordReq {}
+type HasPasswordResp {
+    hasPassword bool   `json:"hasPassword"` // true 表示有未删除的登录密码记录，false 表示未设置或已删除
+}
 
+type SetPasswordReq {
+    verifyToken string `json:"verifyToken"`
+    password string `json:"password"`
+    confirmPassword string `json:"confirmPassword"`
+}
+type SetPasswordResp {}
 
 @server (
     group: auth
@@ -127,4 +137,23 @@ service main-api {
     @doc "退出登录"
     @handler Logout
     post /logout (LogoutReq) returns (LogoutResp)
+
+    @doc (
+        summary: "查询是否设置登录密码"
+        desc: "使用当前用户的 Bearer 访问令牌。请求体可留空或传 {}，无需传 userId。读取 data.hasPassword，未设置或已删除时返回 false。"
+    )
+    @handler HasPassword
+    post /hasPassword (HasPasswordReq) returns (HasPasswordResp)
+}
+
+@server (
+    group: auth/password
+    prefix: /api/v1/setPassword
+    middleware: AuthMiddleware
+)
+
+service main-api {
+    @doc "设置密码"
+    @handler SetPassword
+    post /set (SetPasswordReq) returns (SetPasswordResp)
 }

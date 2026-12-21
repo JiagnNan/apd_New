@@ -791,6 +791,182 @@ func (*LogoutResp) Descriptor() ([]byte, []int) {
 	return file_auth_auth_proto_rawDescGZIP(), []int{13}
 }
 
+type HasPasswordReq struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *HasPasswordReq) Reset() {
+	*x = HasPasswordReq{}
+	mi := &file_auth_auth_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *HasPasswordReq) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*HasPasswordReq) ProtoMessage() {}
+
+func (x *HasPasswordReq) ProtoReflect() protoreflect.Message {
+	mi := &file_auth_auth_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use HasPasswordReq.ProtoReflect.Descriptor instead.
+func (*HasPasswordReq) Descriptor() ([]byte, []int) {
+	return file_auth_auth_proto_rawDescGZIP(), []int{14}
+}
+
+type HasPasswordResp struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	HasPassword   bool                   `protobuf:"varint,1,opt,name=hasPassword,proto3" json:"hasPassword,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *HasPasswordResp) Reset() {
+	*x = HasPasswordResp{}
+	mi := &file_auth_auth_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *HasPasswordResp) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*HasPasswordResp) ProtoMessage() {}
+
+func (x *HasPasswordResp) ProtoReflect() protoreflect.Message {
+	mi := &file_auth_auth_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use HasPasswordResp.ProtoReflect.Descriptor instead.
+func (*HasPasswordResp) Descriptor() ([]byte, []int) {
+	return file_auth_auth_proto_rawDescGZIP(), []int{15}
+}
+
+func (x *HasPasswordResp) GetHasPassword() bool {
+	if x != nil {
+		return x.HasPassword
+	}
+	return false
+}
+
+type SetPasswordReq struct {
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	VerifyToken     string                 `protobuf:"bytes,1,opt,name=verifyToken,proto3" json:"verifyToken,omitempty"`
+	Password        string                 `protobuf:"bytes,2,opt,name=password,proto3" json:"password,omitempty"`
+	ConfirmPassword string                 `protobuf:"bytes,3,opt,name=confirmPassword,proto3" json:"confirmPassword,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *SetPasswordReq) Reset() {
+	*x = SetPasswordReq{}
+	mi := &file_auth_auth_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetPasswordReq) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetPasswordReq) ProtoMessage() {}
+
+func (x *SetPasswordReq) ProtoReflect() protoreflect.Message {
+	mi := &file_auth_auth_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetPasswordReq.ProtoReflect.Descriptor instead.
+func (*SetPasswordReq) Descriptor() ([]byte, []int) {
+	return file_auth_auth_proto_rawDescGZIP(), []int{16}
+}
+
+func (x *SetPasswordReq) GetVerifyToken() string {
+	if x != nil {
+		return x.VerifyToken
+	}
+	return ""
+}
+
+func (x *SetPasswordReq) GetPassword() string {
+	if x != nil {
+		return x.Password
+	}
+	return ""
+}
+
+func (x *SetPasswordReq) GetConfirmPassword() string {
+	if x != nil {
+		return x.ConfirmPassword
+	}
+	return ""
+}
+
+type SetPasswordResp struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetPasswordResp) Reset() {
+	*x = SetPasswordResp{}
+	mi := &file_auth_auth_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetPasswordResp) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetPasswordResp) ProtoMessage() {}
+
+func (x *SetPasswordResp) ProtoReflect() protoreflect.Message {
+	mi := &file_auth_auth_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetPasswordResp.ProtoReflect.Descriptor instead.
+func (*SetPasswordResp) Descriptor() ([]byte, []int) {
+	return file_auth_auth_proto_rawDescGZIP(), []int{17}
+}
+
 var File_auth_auth_proto protoreflect.FileDescriptor
 
 const file_auth_auth_proto_rawDesc = "" +
@@ -843,7 +1019,15 @@ const file_auth_auth_proto_rawDesc = "" +
 	"\tLogoutReq\x12\x14\n" +
 	"\x05isAll\x18\x01 \x01(\bR\x05isAll\"\f\n" +
 	"\n" +
-	"LogoutResp2\xc8\x03\n" +
+	"LogoutResp\"\x10\n" +
+	"\x0eHasPasswordReq\"3\n" +
+	"\x0fHasPasswordResp\x12 \n" +
+	"\vhasPassword\x18\x01 \x01(\bR\vhasPassword\"x\n" +
+	"\x0eSetPasswordReq\x12 \n" +
+	"\vverifyToken\x18\x01 \x01(\tR\vverifyToken\x12\x1a\n" +
+	"\bpassword\x18\x02 \x01(\tR\bpassword\x12(\n" +
+	"\x0fconfirmPassword\x18\x03 \x01(\tR\x0fconfirmPassword\"\x11\n" +
+	"\x0fSetPasswordResp2\xc0\x04\n" +
 	"\x04auth\x124\n" +
 	"\vNumberLogin\x12\x14.auth.NumberLoginReq\x1a\x0f.auth.TokenResp\x12.\n" +
 	"\bRegister\x12\x11.auth.RegisterReq\x1a\x0f.auth.TokenResp\x121\n" +
@@ -852,7 +1036,9 @@ const file_auth_auth_proto_rawDesc = "" +
 	"\fRefreshToken\x12\x15.auth.RefreshTokenReq\x1a\x0f.auth.TokenResp\x12I\n" +
 	"\x10CheckAccessToken\x12\x19.auth.CheckAccessTokenReq\x1a\x1a.auth.CheckAccessTokenResp\x12:\n" +
 	"\vVerifyToken\x12\x14.auth.VerifyTokenReq\x1a\x15.auth.VerifyTokenResp\x12+\n" +
-	"\x06Logout\x12\x0f.auth.LogoutReq\x1a\x10.auth.LogoutRespB4Z2github.com/JiagnNan/apd_New/server/rpc/auth/authpbb\x06proto3"
+	"\x06Logout\x12\x0f.auth.LogoutReq\x1a\x10.auth.LogoutResp\x12:\n" +
+	"\vHasPassword\x12\x14.auth.HasPasswordReq\x1a\x15.auth.HasPasswordResp\x12:\n" +
+	"\vSetPassword\x12\x14.auth.SetPasswordReq\x1a\x15.auth.SetPasswordRespB4Z2github.com/JiagnNan/apd_New/server/rpc/auth/authpbb\x06proto3"
 
 var (
 	file_auth_auth_proto_rawDescOnce sync.Once
@@ -866,7 +1052,7 @@ func file_auth_auth_proto_rawDescGZIP() []byte {
 	return file_auth_auth_proto_rawDescData
 }
 
-var file_auth_auth_proto_msgTypes = make([]protoimpl.MessageInfo, 14)
+var file_auth_auth_proto_msgTypes = make([]protoimpl.MessageInfo, 18)
 var file_auth_auth_proto_goTypes = []any{
 	(*NumberLoginReq)(nil),       // 0: auth.NumberLoginReq
 	(*RegisterReq)(nil),          // 1: auth.RegisterReq
@@ -882,6 +1068,10 @@ var file_auth_auth_proto_goTypes = []any{
 	(*VerifyTokenResp)(nil),      // 11: auth.VerifyTokenResp
 	(*LogoutReq)(nil),            // 12: auth.LogoutReq
 	(*LogoutResp)(nil),           // 13: auth.LogoutResp
+	(*HasPasswordReq)(nil),       // 14: auth.HasPasswordReq
+	(*HasPasswordResp)(nil),      // 15: auth.HasPasswordResp
+	(*SetPasswordReq)(nil),       // 16: auth.SetPasswordReq
+	(*SetPasswordResp)(nil),      // 17: auth.SetPasswordResp
 }
 var file_auth_auth_proto_depIdxs = []int32{
 	0,  // 0: auth.auth.NumberLogin:input_type -> auth.NumberLoginReq
@@ -892,16 +1082,20 @@ var file_auth_auth_proto_depIdxs = []int32{
 	8,  // 5: auth.auth.CheckAccessToken:input_type -> auth.CheckAccessTokenReq
 	10, // 6: auth.auth.VerifyToken:input_type -> auth.VerifyTokenReq
 	12, // 7: auth.auth.Logout:input_type -> auth.LogoutReq
-	4,  // 8: auth.auth.NumberLogin:output_type -> auth.TokenResp
-	4,  // 9: auth.auth.Register:output_type -> auth.TokenResp
-	3,  // 10: auth.auth.SendCode:output_type -> auth.SendCodeResp
-	6,  // 11: auth.auth.RefreshImUserSig:output_type -> auth.ImUserSigResp
-	4,  // 12: auth.auth.RefreshToken:output_type -> auth.TokenResp
-	9,  // 13: auth.auth.CheckAccessToken:output_type -> auth.CheckAccessTokenResp
-	11, // 14: auth.auth.VerifyToken:output_type -> auth.VerifyTokenResp
-	13, // 15: auth.auth.Logout:output_type -> auth.LogoutResp
-	8,  // [8:16] is the sub-list for method output_type
-	0,  // [0:8] is the sub-list for method input_type
+	14, // 8: auth.auth.HasPassword:input_type -> auth.HasPasswordReq
+	16, // 9: auth.auth.SetPassword:input_type -> auth.SetPasswordReq
+	4,  // 10: auth.auth.NumberLogin:output_type -> auth.TokenResp
+	4,  // 11: auth.auth.Register:output_type -> auth.TokenResp
+	3,  // 12: auth.auth.SendCode:output_type -> auth.SendCodeResp
+	6,  // 13: auth.auth.RefreshImUserSig:output_type -> auth.ImUserSigResp
+	4,  // 14: auth.auth.RefreshToken:output_type -> auth.TokenResp
+	9,  // 15: auth.auth.CheckAccessToken:output_type -> auth.CheckAccessTokenResp
+	11, // 16: auth.auth.VerifyToken:output_type -> auth.VerifyTokenResp
+	13, // 17: auth.auth.Logout:output_type -> auth.LogoutResp
+	15, // 18: auth.auth.HasPassword:output_type -> auth.HasPasswordResp
+	17, // 19: auth.auth.SetPassword:output_type -> auth.SetPasswordResp
+	10, // [10:20] is the sub-list for method output_type
+	0,  // [0:10] is the sub-list for method input_type
 	0,  // [0:0] is the sub-list for extension type_name
 	0,  // [0:0] is the sub-list for extension extendee
 	0,  // [0:0] is the sub-list for field type_name
@@ -918,7 +1112,7 @@ func file_auth_auth_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_auth_auth_proto_rawDesc), len(file_auth_auth_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   14,
+			NumMessages:   18,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

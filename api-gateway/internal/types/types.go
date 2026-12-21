@@ -3,6 +3,13 @@
 
 package types
 
+type HasPasswordReq struct {
+}
+
+type HasPasswordResp struct {
+	HasPassword bool `json:"hasPassword"` // true 表示有未删除的登录密码记录，false 表示未设置或已删除
+}
+
 type ImUserSigResp struct {
 	ImEnabled         bool   `json:"imEnabled"`         // IM 是否启用；当前网关恒返回 true
 	ImSdkAppId        int64  `json:"imSdkAppId"`        // 腾讯 IM 应用的 SDKAppID
@@ -44,6 +51,15 @@ type SendCodeResp struct {
 	NextType  string `json:"nextType"`  // 预留字段，当前返回空字符串
 	TimeOut   int64  `json:"timeOut"`   // 客户端建议等待秒数，当前为 60，倒计时结束后仍可能复用已有验证码
 	ExpiresAt int64  `json:"expiresAt"` // 验证码过期时间（Unix 秒），当前未赋值，返回 0
+}
+
+type SetPasswordReq struct {
+	VerifyToken     string `json:"verifyToken"`
+	Password        string `json:"password"`
+	ConfirmPassword string `json:"confirmPassword"`
+}
+
+type SetPasswordResp struct {
 }
 
 type TokenResp struct {

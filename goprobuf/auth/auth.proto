@@ -76,6 +76,18 @@ message LogoutReq {
 }
 message LogoutResp {}
 
+message HasPasswordReq {}
+message HasPasswordResp {
+  bool hasPassword = 1;
+}
+message SetPasswordReq {
+  string verifyToken = 1;
+  string password = 2;
+  string confirmPassword = 3;
+}
+message SetPasswordResp {}
+
+
 service auth {
   rpc NumberLogin(NumberLoginReq) returns (TokenResp);
   rpc Register(RegisterReq) returns (TokenResp);
@@ -88,4 +100,8 @@ service auth {
   rpc VerifyToken (VerifyTokenReq) returns (VerifyTokenResp);
   //退出登录
   rpc Logout (LogoutReq) returns (LogoutResp);
+  //检查是否设置密码
+  rpc HasPassword (HasPasswordReq) returns (HasPasswordResp);
+  //设置密码
+  rpc SetPassword (SetPasswordReq) returns (SetPasswordResp);
 }

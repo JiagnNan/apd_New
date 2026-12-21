@@ -7,6 +7,7 @@ import (
 	"net/http"
 
 	auth "github.com/JiagnNan/apd_New/api-gateway/internal/handler/auth"
+	authpassword "github.com/JiagnNan/apd_New/api-gateway/internal/handler/auth/password"
 	"github.com/JiagnNan/apd_New/api-gateway/internal/svc"
 
 	"github.com/zeromicro/go-zero/rest"
@@ -63,6 +64,12 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 			[]rest.Middleware{serverCtx.AuthMiddleware},
 			[]rest.Route{
 				{
+					// 查询是否设置登录密码
+					Method:  http.MethodPost,
+					Path:    "/hasPassword",
+					Handler: auth.HasPasswordHandler(serverCtx),
+				},
+				{
 					// 退出登录
 					Method:  http.MethodPost,
 					Path:    "/logout",
@@ -77,5 +84,20 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 			}...,
 		),
 		rest.WithPrefix("/api/v1/auth"),
+	)
+
+	server.AddRoutes(
+		rest.WithMiddlewares(
+			[]rest.Middleware{serverCtx.AuthMiddleware},
+			[]rest.Route{
+				{
+					// 设置密码
+					Method:  http.MethodPost,
+					Path:    "/set",
+					Handler: authpassword.SetPasswordHandler(serverCtx),
+				},
+			}...,
+		),
+		rest.WithPrefix("/api/v1/setPassword"),
 	)
 }

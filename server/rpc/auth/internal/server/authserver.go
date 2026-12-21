@@ -65,3 +65,15 @@ func (s *AuthServer) Logout(ctx context.Context, in *authpb.LogoutReq) (*authpb.
 	l := logic.NewLogoutLogic(ctx, s.svcCtx)
 	return l.Logout(in)
 }
+
+// 检查是否设置密码
+func (s *AuthServer) HasPassword(ctx context.Context, in *authpb.HasPasswordReq) (*authpb.HasPasswordResp, error) {
+	l := logic.NewHasPasswordLogic(ctx, s.svcCtx)
+	return l.HasPassword(in)
+}
+
+// 设置密码
+func (s *AuthServer) SetPassword(ctx context.Context, in *authpb.SetPasswordReq) (*authpb.SetPasswordResp, error) {
+	l := logic.NewSetPasswordLogic(ctx, s.svcCtx)
+	return l.SetPassword(in)
+}
