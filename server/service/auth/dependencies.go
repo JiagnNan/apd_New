@@ -25,4 +25,6 @@ type UserPasswordRepository interface {
 	GetPasswordByUserId(ctx context.Context, userId int64) (*auth.UserPassword, error)
 	CreatePassword(ctx context.Context, password auth.UserPassword) error
 	UpdatePassword(ctx context.Context, userId int64, oldHash, newHash string) (bool, error)
+	RestorePassword(ctx context.Context, userId int64, passwordHash string) (bool, error)
+	SetPasswordWithToken(ctx context.Context, passwordInfo *auth.UserPassword, tokenInfo *auth.VerifyTokenUsed, number string) error
 }

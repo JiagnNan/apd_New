@@ -3,6 +3,7 @@ package auth
 import (
 	"github.com/JiagnNan/apd_New/commonlib/dbx"
 	"github.com/JiagnNan/apd_New/commonlib/errorx"
+	"github.com/JiagnNan/apd_New/commonlib/pkg/log"
 	p "github.com/JiagnNan/apd_New/commonlib/utils/password"
 	model "github.com/JiagnNan/apd_New/server/model/auth"
 	"golang.org/x/net/context"
@@ -81,5 +82,15 @@ func (s *AuthSvc) SetPassword(ctx context.Context, userId int64, verifyToken str
 		UsedAt:    time.Now().Unix(),
 		ExpiresAt: info.ExpiresAt,
 	}
+	err = s.userPWDao.SetPasswordWithToken(ctx, uPassword, v, info.Number)
+	if err != nil {
+		return err
+	}
+
+	// 密码和凭证消费记录已提交，Redis 清理失败不影响设置结果。
+	if err := s.sessionDao.DeleteVerifyToken(ctx, tokenHash); err != nil {
+		log.Errorx(ctx, "设置密码成功后清理 Redis 验证凭证失败，userId=%d, err=%v", userId, err)
+	}
+
 	return nil
 }
