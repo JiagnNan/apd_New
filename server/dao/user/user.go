@@ -4,6 +4,7 @@ import (
 	model "github.com/JiagnNan/apd_New/server/model/user"
 	"golang.org/x/net/context"
 	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
 	"strings"
 )
 
@@ -37,6 +38,11 @@ func (d *UserDao) GetUserIdByPhoneOrEmail(ctx context.Context, phoneNumber strin
 func (d *UserDao) GetUserById(ctx context.Context, id int64) (*model.UserInfo, error) {
 	var v model.UserInfo
 	err := d.DB(ctx).Where("id = ?", id).Take(&v).Error
+	return &v, err
+}
+func (d *UserDao) GetUserByIdForUpdate(ctx context.Context, id int64) (*model.UserInfo, error) {
+	var v model.UserInfo
+	err := d.DB(ctx).Clauses(clause.Locking{Strength: "UPDATE"}).Where("id = ?", id).Take(&v).Error
 	return &v, err
 }
 
