@@ -123,8 +123,11 @@ func (s *AuthSvc) VerifyToken(ctx context.Context, userId int64, number, code st
 		return "", 0, err
 	}
 	switch codeType {
-	case model.CodeTypeChangePhone, model.CodeTypeChangeEmail:
-		if (codeType == model.CodeTypeChangePhone) != isPhone {
+	case model.CodeTypeChangePhone, model.CodeTypeChangeEmail, model.CodeTypeBindPhone, model.CodeTypeBindEmail:
+		needPhone := codeType == model.CodeTypeChangePhone ||
+			codeType == model.CodeTypeBindEmail
+
+		if needPhone != isPhone {
 			return "", 0, errorx.ERR_VERIFY_CONTACT_TYPE
 		}
 	case model.CodeTypeSetPassword, model.CodeTypeChangePassword:

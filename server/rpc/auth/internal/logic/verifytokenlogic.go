@@ -42,9 +42,11 @@ func (l *VerifyTokenLogic) VerifyToken(in *authpb.VerifyTokenReq) (*authpb.Verif
 	changeEmail := int64(model.CodeTypeChangeEmail)
 	changePassword := int64(model.CodeTypeChangePassword)
 	setPassword := int64(model.CodeTypeSetPassword)
+	bindPhone := int64(model.CodeTypeBindPhone)
+	bindEmail := int64(model.CodeTypeBindEmail)
 
 	switch in.CodeType {
-	case changePhone, changeEmail, changePassword, setPassword:
+	case changePhone, changeEmail, changePassword, setPassword, bindPhone, bindEmail:
 	default:
 		return nil, errorx.ERR_VERIFY_PURPOSE_INVALID
 	}
