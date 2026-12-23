@@ -3,6 +3,15 @@
 
 package types
 
+type BindContactReq struct {
+	Number      string `json:"number"`      // 新手机号（含国家码）或新邮箱
+	Code        string `json:"code"`        // 新联系方式验证码
+	VerifyToken string `json:"verifyToken"` // 身份验证凭证
+}
+
+type BindContactResp struct {
+}
+
 type HasPasswordReq struct {
 }
 

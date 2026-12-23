@@ -29,6 +29,7 @@ const (
 	Auth_Logout_FullMethodName           = "/auth.auth/Logout"
 	Auth_HasPassword_FullMethodName      = "/auth.auth/HasPassword"
 	Auth_SetPassword_FullMethodName      = "/auth.auth/SetPassword"
+	Auth_BindContact_FullMethodName      = "/auth.auth/BindContact"
 )
 
 // AuthClient is the client API for Auth service.
@@ -50,6 +51,8 @@ type AuthClient interface {
 	HasPassword(ctx context.Context, in *HasPasswordReq, opts ...grpc.CallOption) (*HasPasswordResp, error)
 	// 设置密码
 	SetPassword(ctx context.Context, in *SetPasswordReq, opts ...grpc.CallOption) (*SetPasswordResp, error)
+	// 换绑phone or email
+	BindContact(ctx context.Context, in *BindContactReq, opts ...grpc.CallOption) (*BindContactResp, error)
 }
 
 type authClient struct {
@@ -160,6 +163,16 @@ func (c *authClient) SetPassword(ctx context.Context, in *SetPasswordReq, opts .
 	return out, nil
 }
 
+func (c *authClient) BindContact(ctx context.Context, in *BindContactReq, opts ...grpc.CallOption) (*BindContactResp, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(BindContactResp)
+	err := c.cc.Invoke(ctx, Auth_BindContact_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // AuthServer is the server API for Auth service.
 // All implementations must embed UnimplementedAuthServer
 // for forward compatibility.
@@ -179,6 +192,8 @@ type AuthServer interface {
 	HasPassword(context.Context, *HasPasswordReq) (*HasPasswordResp, error)
 	// 设置密码
 	SetPassword(context.Context, *SetPasswordReq) (*SetPasswordResp, error)
+	// 换绑phone or email
+	BindContact(context.Context, *BindContactReq) (*BindContactResp, error)
 	mustEmbedUnimplementedAuthServer()
 }
 
@@ -218,6 +233,9 @@ func (UnimplementedAuthServer) HasPassword(context.Context, *HasPasswordReq) (*H
 }
 func (UnimplementedAuthServer) SetPassword(context.Context, *SetPasswordReq) (*SetPasswordResp, error) {
 	return nil, status.Error(codes.Unimplemented, "method SetPassword not implemented")
+}
+func (UnimplementedAuthServer) BindContact(context.Context, *BindContactReq) (*BindContactResp, error) {
+	return nil, status.Error(codes.Unimplemented, "method BindContact not implemented")
 }
 func (UnimplementedAuthServer) mustEmbedUnimplementedAuthServer() {}
 func (UnimplementedAuthServer) testEmbeddedByValue()              {}
@@ -420,6 +438,24 @@ func _Auth_SetPassword_Handler(srv interface{}, ctx context.Context, dec func(in
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Auth_BindContact_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(BindContactReq)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthServer).BindContact(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Auth_BindContact_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthServer).BindContact(ctx, req.(*BindContactReq))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // Auth_ServiceDesc is the grpc.ServiceDesc for Auth service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -466,6 +502,10 @@ var Auth_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "SetPassword",
 			Handler:    _Auth_SetPassword_Handler,
+		},
+		{
+			MethodName: "BindContact",
+			Handler:    _Auth_BindContact_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

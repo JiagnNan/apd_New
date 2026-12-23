@@ -84,6 +84,14 @@ type SetPasswordReq {
 }
 type SetPasswordResp {}
 
+type BindContactReq {
+    Number      string `json:"number"`      // 新手机号（含国家码）或新邮箱
+    Code        string `json:"code"`        // 新联系方式验证码
+    VerifyToken string `json:"verifyToken"` // 身份验证凭证
+}
+
+type BindContactResp {}
+
 @server (
     group: auth
     prefix: /api/v1/auth
@@ -144,6 +152,13 @@ service main-api {
     )
     @handler HasPassword
     post /hasPassword (HasPasswordReq) returns (HasPasswordResp)
+
+    @doc (
+        summary: "绑定或换绑手机号、邮箱"
+        desc: "根据新联系方式类型和当前绑定状态完成首次绑定或换绑，需校验身份凭证及新联系方式验证码。"
+    )
+    @handler BindContact
+    post /bindContact (BindContactReq) returns (BindContactResp)
 }
 
 @server (

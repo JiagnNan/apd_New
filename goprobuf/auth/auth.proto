@@ -87,6 +87,14 @@ message SetPasswordReq {
 }
 message SetPasswordResp {}
 
+message BindContactReq {
+  string number = 1;
+  string code = 2;
+  string verifyToken = 3;
+}
+
+message BindContactResp {}
+
 
 service auth {
   rpc NumberLogin(NumberLoginReq) returns (TokenResp);
@@ -104,4 +112,6 @@ service auth {
   rpc HasPassword (HasPasswordReq) returns (HasPasswordResp);
   //设置密码
   rpc SetPassword (SetPasswordReq) returns (SetPasswordResp);
+  //换绑phone or email
+  rpc BindContact (BindContactReq) returns (BindContactResp);
 }

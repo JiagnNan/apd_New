@@ -14,6 +14,8 @@ import (
 )
 
 type (
+	BindContactReq       = authpb.BindContactReq
+	BindContactResp      = authpb.BindContactResp
 	CheckAccessTokenReq  = authpb.CheckAccessTokenReq
 	CheckAccessTokenResp = authpb.CheckAccessTokenResp
 	HasPasswordReq       = authpb.HasPasswordReq
@@ -49,6 +51,8 @@ type (
 		HasPassword(ctx context.Context, in *HasPasswordReq, opts ...grpc.CallOption) (*HasPasswordResp, error)
 		// 设置密码
 		SetPassword(ctx context.Context, in *SetPasswordReq, opts ...grpc.CallOption) (*SetPasswordResp, error)
+		// 换绑phone or email
+		BindContact(ctx context.Context, in *BindContactReq, opts ...grpc.CallOption) (*BindContactResp, error)
 	}
 
 	defaultAuth struct {
@@ -115,4 +119,10 @@ func (m *defaultAuth) HasPassword(ctx context.Context, in *HasPasswordReq, opts 
 func (m *defaultAuth) SetPassword(ctx context.Context, in *SetPasswordReq, opts ...grpc.CallOption) (*SetPasswordResp, error) {
 	client := authpb.NewAuthClient(m.cli.Conn())
 	return client.SetPassword(ctx, in, opts...)
+}
+
+// 换绑phone or email
+func (m *defaultAuth) BindContact(ctx context.Context, in *BindContactReq, opts ...grpc.CallOption) (*BindContactResp, error) {
+	client := authpb.NewAuthClient(m.cli.Conn())
+	return client.BindContact(ctx, in, opts...)
 }

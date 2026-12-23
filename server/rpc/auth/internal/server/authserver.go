@@ -77,3 +77,9 @@ func (s *AuthServer) SetPassword(ctx context.Context, in *authpb.SetPasswordReq)
 	l := logic.NewSetPasswordLogic(ctx, s.svcCtx)
 	return l.SetPassword(in)
 }
+
+// 换绑phone or email
+func (s *AuthServer) BindContact(ctx context.Context, in *authpb.BindContactReq) (*authpb.BindContactResp, error) {
+	l := logic.NewBindContactLogic(ctx, s.svcCtx)
+	return l.BindContact(in)
+}

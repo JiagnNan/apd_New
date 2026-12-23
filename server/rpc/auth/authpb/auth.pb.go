@@ -967,6 +967,102 @@ func (*SetPasswordResp) Descriptor() ([]byte, []int) {
 	return file_auth_auth_proto_rawDescGZIP(), []int{17}
 }
 
+type BindContactReq struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Number        string                 `protobuf:"bytes,1,opt,name=number,proto3" json:"number,omitempty"`
+	Code          string                 `protobuf:"bytes,2,opt,name=code,proto3" json:"code,omitempty"`
+	VerifyToken   string                 `protobuf:"bytes,3,opt,name=verifyToken,proto3" json:"verifyToken,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BindContactReq) Reset() {
+	*x = BindContactReq{}
+	mi := &file_auth_auth_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BindContactReq) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BindContactReq) ProtoMessage() {}
+
+func (x *BindContactReq) ProtoReflect() protoreflect.Message {
+	mi := &file_auth_auth_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BindContactReq.ProtoReflect.Descriptor instead.
+func (*BindContactReq) Descriptor() ([]byte, []int) {
+	return file_auth_auth_proto_rawDescGZIP(), []int{18}
+}
+
+func (x *BindContactReq) GetNumber() string {
+	if x != nil {
+		return x.Number
+	}
+	return ""
+}
+
+func (x *BindContactReq) GetCode() string {
+	if x != nil {
+		return x.Code
+	}
+	return ""
+}
+
+func (x *BindContactReq) GetVerifyToken() string {
+	if x != nil {
+		return x.VerifyToken
+	}
+	return ""
+}
+
+type BindContactResp struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BindContactResp) Reset() {
+	*x = BindContactResp{}
+	mi := &file_auth_auth_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BindContactResp) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BindContactResp) ProtoMessage() {}
+
+func (x *BindContactResp) ProtoReflect() protoreflect.Message {
+	mi := &file_auth_auth_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BindContactResp.ProtoReflect.Descriptor instead.
+func (*BindContactResp) Descriptor() ([]byte, []int) {
+	return file_auth_auth_proto_rawDescGZIP(), []int{19}
+}
+
 var File_auth_auth_proto protoreflect.FileDescriptor
 
 const file_auth_auth_proto_rawDesc = "" +
@@ -1027,7 +1123,12 @@ const file_auth_auth_proto_rawDesc = "" +
 	"\vverifyToken\x18\x01 \x01(\tR\vverifyToken\x12\x1a\n" +
 	"\bpassword\x18\x02 \x01(\tR\bpassword\x12(\n" +
 	"\x0fconfirmPassword\x18\x03 \x01(\tR\x0fconfirmPassword\"\x11\n" +
-	"\x0fSetPasswordResp2\xc0\x04\n" +
+	"\x0fSetPasswordResp\"^\n" +
+	"\x0eBindContactReq\x12\x16\n" +
+	"\x06number\x18\x01 \x01(\tR\x06number\x12\x12\n" +
+	"\x04code\x18\x02 \x01(\tR\x04code\x12 \n" +
+	"\vverifyToken\x18\x03 \x01(\tR\vverifyToken\"\x11\n" +
+	"\x0fBindContactResp2\xfc\x04\n" +
 	"\x04auth\x124\n" +
 	"\vNumberLogin\x12\x14.auth.NumberLoginReq\x1a\x0f.auth.TokenResp\x12.\n" +
 	"\bRegister\x12\x11.auth.RegisterReq\x1a\x0f.auth.TokenResp\x121\n" +
@@ -1038,7 +1139,8 @@ const file_auth_auth_proto_rawDesc = "" +
 	"\vVerifyToken\x12\x14.auth.VerifyTokenReq\x1a\x15.auth.VerifyTokenResp\x12+\n" +
 	"\x06Logout\x12\x0f.auth.LogoutReq\x1a\x10.auth.LogoutResp\x12:\n" +
 	"\vHasPassword\x12\x14.auth.HasPasswordReq\x1a\x15.auth.HasPasswordResp\x12:\n" +
-	"\vSetPassword\x12\x14.auth.SetPasswordReq\x1a\x15.auth.SetPasswordRespB4Z2github.com/JiagnNan/apd_New/server/rpc/auth/authpbb\x06proto3"
+	"\vSetPassword\x12\x14.auth.SetPasswordReq\x1a\x15.auth.SetPasswordResp\x12:\n" +
+	"\vBindContact\x12\x14.auth.BindContactReq\x1a\x15.auth.BindContactRespB4Z2github.com/JiagnNan/apd_New/server/rpc/auth/authpbb\x06proto3"
 
 var (
 	file_auth_auth_proto_rawDescOnce sync.Once
@@ -1052,7 +1154,7 @@ func file_auth_auth_proto_rawDescGZIP() []byte {
 	return file_auth_auth_proto_rawDescData
 }
 
-var file_auth_auth_proto_msgTypes = make([]protoimpl.MessageInfo, 18)
+var file_auth_auth_proto_msgTypes = make([]protoimpl.MessageInfo, 20)
 var file_auth_auth_proto_goTypes = []any{
 	(*NumberLoginReq)(nil),       // 0: auth.NumberLoginReq
 	(*RegisterReq)(nil),          // 1: auth.RegisterReq
@@ -1072,6 +1174,8 @@ var file_auth_auth_proto_goTypes = []any{
 	(*HasPasswordResp)(nil),      // 15: auth.HasPasswordResp
 	(*SetPasswordReq)(nil),       // 16: auth.SetPasswordReq
 	(*SetPasswordResp)(nil),      // 17: auth.SetPasswordResp
+	(*BindContactReq)(nil),       // 18: auth.BindContactReq
+	(*BindContactResp)(nil),      // 19: auth.BindContactResp
 }
 var file_auth_auth_proto_depIdxs = []int32{
 	0,  // 0: auth.auth.NumberLogin:input_type -> auth.NumberLoginReq
@@ -1084,18 +1188,20 @@ var file_auth_auth_proto_depIdxs = []int32{
 	12, // 7: auth.auth.Logout:input_type -> auth.LogoutReq
 	14, // 8: auth.auth.HasPassword:input_type -> auth.HasPasswordReq
 	16, // 9: auth.auth.SetPassword:input_type -> auth.SetPasswordReq
-	4,  // 10: auth.auth.NumberLogin:output_type -> auth.TokenResp
-	4,  // 11: auth.auth.Register:output_type -> auth.TokenResp
-	3,  // 12: auth.auth.SendCode:output_type -> auth.SendCodeResp
-	6,  // 13: auth.auth.RefreshImUserSig:output_type -> auth.ImUserSigResp
-	4,  // 14: auth.auth.RefreshToken:output_type -> auth.TokenResp
-	9,  // 15: auth.auth.CheckAccessToken:output_type -> auth.CheckAccessTokenResp
-	11, // 16: auth.auth.VerifyToken:output_type -> auth.VerifyTokenResp
-	13, // 17: auth.auth.Logout:output_type -> auth.LogoutResp
-	15, // 18: auth.auth.HasPassword:output_type -> auth.HasPasswordResp
-	17, // 19: auth.auth.SetPassword:output_type -> auth.SetPasswordResp
-	10, // [10:20] is the sub-list for method output_type
-	0,  // [0:10] is the sub-list for method input_type
+	18, // 10: auth.auth.BindContact:input_type -> auth.BindContactReq
+	4,  // 11: auth.auth.NumberLogin:output_type -> auth.TokenResp
+	4,  // 12: auth.auth.Register:output_type -> auth.TokenResp
+	3,  // 13: auth.auth.SendCode:output_type -> auth.SendCodeResp
+	6,  // 14: auth.auth.RefreshImUserSig:output_type -> auth.ImUserSigResp
+	4,  // 15: auth.auth.RefreshToken:output_type -> auth.TokenResp
+	9,  // 16: auth.auth.CheckAccessToken:output_type -> auth.CheckAccessTokenResp
+	11, // 17: auth.auth.VerifyToken:output_type -> auth.VerifyTokenResp
+	13, // 18: auth.auth.Logout:output_type -> auth.LogoutResp
+	15, // 19: auth.auth.HasPassword:output_type -> auth.HasPasswordResp
+	17, // 20: auth.auth.SetPassword:output_type -> auth.SetPasswordResp
+	19, // 21: auth.auth.BindContact:output_type -> auth.BindContactResp
+	11, // [11:22] is the sub-list for method output_type
+	0,  // [0:11] is the sub-list for method input_type
 	0,  // [0:0] is the sub-list for extension type_name
 	0,  // [0:0] is the sub-list for extension extendee
 	0,  // [0:0] is the sub-list for field type_name
@@ -1112,7 +1218,7 @@ func file_auth_auth_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_auth_auth_proto_rawDesc), len(file_auth_auth_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   18,
+			NumMessages:   20,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

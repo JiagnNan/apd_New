@@ -64,6 +64,12 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 			[]rest.Middleware{serverCtx.AuthMiddleware},
 			[]rest.Route{
 				{
+					// 绑定或换绑手机号、邮箱
+					Method:  http.MethodPost,
+					Path:    "/bindContact",
+					Handler: auth.BindContactHandler(serverCtx),
+				},
+				{
 					// 查询是否设置登录密码
 					Method:  http.MethodPost,
 					Path:    "/hasPassword",
