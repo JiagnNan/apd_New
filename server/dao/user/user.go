@@ -83,3 +83,31 @@ func (d *UserDao) GetMaxUserCode(ctx context.Context) (int64, error) {
 	err := d.DB(ctx).Table("user_info").Select("COALESCE(MAX(code),0)").Row().Scan(&maxUserCode)
 	return maxUserCode, err
 }
+
+func (d *UserDao) UpdatePhone(ctx context.Context, userId int64, phone, countryCode string) (bool, error) {
+	result := d.DB(ctx).Model(&model.UserInfo{}).Where("id = ? AND is_logoff = 0", userId).
+		Updates(map[string]interface{}{"phone": phone, "country_code": countryCode})
+	if result.Error != nil {
+		return false, result.Error
+	}
+	return result.RowsAffected == 1, nil
+}
+func (d *UserDao) UpdateEmail(ctx context.Context, userId int64, email string) (bool, error) {
+	result := d.DB(ctx).Model(&model.UserInfo{}).Where("id = ? AND is_logoff = 0", userId).Update("email", email)
+	if result.Error != nil {
+		return false, result.Error
+	}
+	return result.RowsAffected == 1, nil
+}
+
+func (d *UserDao) SoftDeleteRegisterInfo(ctx context.Context, number string, isPhone bool) error {
+	var err error
+	if isPhone {
+		err = d.DB(ctx).Model(&model.RegisterInfo{}).Where("phone = ? and status = 0", number).
+			Update("status", 2).Error
+	} else {
+		err = d.DB(ctx).Model(&model.RegisterInfo{}).Where("email = ? and status = 0", number).
+			Update("status", 2).Error
+	}
+	return err
+}
