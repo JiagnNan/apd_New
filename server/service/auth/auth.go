@@ -80,10 +80,15 @@ func (s *AuthSvc) DeletedAuthCode(ctx context.Context, phoneNumber string, codeT
 
 // ConsumeAuthCode 将验证码标为已用，重复使用或已过期时返回错误。
 func (s *AuthSvc) ConsumeAuthCode(ctx context.Context, code *model.AuthCode) error {
-	if ok := s.authDao.ConsumeAuthCode(ctx, code); ok {
-		return nil
+	ok, err := s.authDao.ConsumeAuthCode(ctx, code)
+	if err != nil {
+		return err
 	}
-	return errorx.ERR_PHONE_CODE_INVALID
+	if !ok {
+		return errorx.ERR_PHONE_CODE_INVALID
+	}
+
+	return nil
 }
 
 // Login 结合请求中的设备、平台和 IP 信息记录账号操作。

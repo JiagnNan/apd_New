@@ -48,7 +48,7 @@ func (d *AuthDao) DeleteAuthCode(ctx context.Context, phoneNumber string, codeTy
 }
 
 // ConsumeAuthCode 将仍有效的验证码原子地标为已用，仅首次使用成功。
-func (d *AuthDao) ConsumeAuthCode(ctx context.Context, code *model.AuthCode) bool {
+func (d *AuthDao) ConsumeAuthCode(ctx context.Context, code *model.AuthCode) (bool, error) {
 	result := d.DB(ctx).Model(&model.AuthCode{}).
 		Where("id = ? AND code = ? AND expires_time = ?",
 			code.ID, code.Code, code.ExpiresTime).
@@ -56,9 +56,9 @@ func (d *AuthDao) ConsumeAuthCode(ctx context.Context, code *model.AuthCode) boo
 		Update("deleted", 1)
 
 	if result.Error != nil {
-		return false
+		return false, result.Error
 	}
-	return result.RowsAffected == 1
+	return result.RowsAffected == 1, nil
 }
 
 // Login 写入一条登录、注册或退出记录。

@@ -10,7 +10,7 @@ type AuthCodeRepository interface {
 	GetAuthCode(ctx context.Context, phoneNumber string, codeType auth.CodeType) (*auth.AuthCode, error)
 	SaveAuthCode(ctx context.Context, authCode *auth.AuthCode) error
 	DeleteAuthCode(ctx context.Context, phoneNumber string, codeType auth.CodeType) error
-	ConsumeAuthCode(ctx context.Context, code *auth.AuthCode) bool
+	ConsumeAuthCode(ctx context.Context, code *auth.AuthCode) (bool, error)
 	Login(ctx context.Context, authLogin *auth.AuthLogin) error
 	IsAccountActive(ctx context.Context, userID int64) (bool, error)
 	ConsumeVerifyToken(ctx context.Context, info *auth.VerifyTokenUsed) (bool, error)
