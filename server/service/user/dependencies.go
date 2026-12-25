@@ -12,4 +12,5 @@ type UserRepository interface {
 	UpdateUserNickName(ctx context.Context, userId int64, nickname string) error
 	InsertRegisterInfo(ctx context.Context, v *model.RegisterInfo) error
 	CreateRegistration(ctx context.Context, userInfo *model.UserInfo, registerInfo *model.RegisterInfo) error
+	GetRegisterInfoByPhoneOrEmail(ctx context.Context, phoneNumber string, isPhone bool) (*model.RegisterInfo, error)
 }

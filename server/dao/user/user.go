@@ -111,3 +111,17 @@ func (d *UserDao) SoftDeleteRegisterInfo(ctx context.Context, number string, isP
 	}
 	return err
 }
+
+// 获取用户注册信息
+func (d *UserDao) GetRegisterInfoByPhoneOrEmail(ctx context.Context, phoneNumber string, isPhone bool) (*model.RegisterInfo, error) {
+	var v model.RegisterInfo
+	b := d.DB(ctx)
+	if isPhone {
+		b = b.Where("phone = ?", phoneNumber)
+	} else {
+		b = b.Where("email = ?", phoneNumber)
+	}
+	err := b.Take(&v).Error
+
+	return &v, err
+}
