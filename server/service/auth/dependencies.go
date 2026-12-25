@@ -14,6 +14,7 @@ type AuthCodeRepository interface {
 	Login(ctx context.Context, authLogin *auth.AuthLogin) error
 	IsAccountActive(ctx context.Context, userID int64) (bool, error)
 	ConsumeVerifyToken(ctx context.Context, info *auth.VerifyTokenUsed) (bool, error)
+	SetBindContact(ctx context.Context, userId int64, tokenInfo *auth.VerifyTokenUsed, authCode *auth.AuthCode, verifiedNumber, countryCode string) error
 }
 
 type UserRepository interface {
