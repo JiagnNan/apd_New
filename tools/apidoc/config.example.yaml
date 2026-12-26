@@ -47,6 +47,8 @@ examples:
   VerifyTokenReq.codeType: 4
   VerifyTokenResp.verifyToken: example_verify_token
   VerifyTokenResp.expiresAt: 1800000300
+  BindContactReq.number: new@example.com
+  BindContactReq.verifyToken: "{{verifyToken}}"
   phoneCode: "01234"
   sentType: "4"
   nextType: ""

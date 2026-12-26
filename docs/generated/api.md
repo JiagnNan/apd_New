@@ -2,6 +2,46 @@
 
 [公共错误码](errors.md)
 
+## 认证管理 · 绑定或换绑手机号、邮箱
+
+POST /api/v1/auth/bindContact · Bearer Token
+
+- header X-App-Version（必填 false）
+- header X-Device-Model（必填 false）
+- header X-Lang-Code（必填 false）
+- header X-Lang-Pack（必填 false）
+- header X-Platform（必填 false）
+- header X-System-Lang-Code（必填 false）
+- header X-System-Version（必填 false）
+
+### 请求示例（application/json）
+
+~~~json
+{
+  "code": "01234",
+  "number": "new@example.com",
+  "verifyToken": "{{verifyToken}}"
+}
+~~~
+
+- code (string) 新联系方式验证码
+- number (string) 新手机号（含国家码）或新邮箱
+- verifyToken (string) 身份验证凭证
+
+### 响应示例（application/json）
+
+~~~json
+{
+  "code": 200,
+  "data": {},
+  "msg": "SUCCESS"
+}
+~~~
+
+- code (integer) 业务成功码
+- data (object)
+- msg (string) 业务提示信息
+
 ## 认证管理 · 查询是否设置登录密码
 
 POST /api/v1/auth/hasPassword · Bearer Token
@@ -233,7 +273,7 @@ POST /api/v1/auth/sendCode · 公开
 }
 ~~~
 
-- codeType (string) 用途字符串，"1"=登录，"2"=注册，"3"=换绑手机号，"4"=换绑邮箱，"5"=设置密码，"6"=修改密码，"7"=忘记密码
+- codeType (string) 用途字符串，"1"=登录，"2"=注册，"3"=换绑手机号，"4"=换绑邮箱，"5"=设置密码，"6"=修改密码，"7"=忘记密码，"8"=首次绑定手机，"9"=首次绑定邮箱，"10"=新手机，"11"=新邮箱
 - number (string) 手机号（建议带国家码）或邮箱地址
 
 ### 响应示例（application/json）
@@ -255,7 +295,7 @@ POST /api/v1/auth/sendCode · 公开
 
 - code (integer) 业务成功码
 - data (object)
-- data.codeType (string) 与发码请求一致的用途字符串，调用 verifyToken 时将对应值转为整数（仅 3 至 6）
+- data.codeType (string) 与发码请求一致的用途字符串，调用 verifyToken 时将对应值转为整数（仅 3 至 6、8、9）
 - data.expiresAt (integer) 验证码过期时间（Unix 秒），当前未赋值，返回 0
 - data.nextType (string) 预留字段，当前返回空字符串
 - data.phoneCode (string) 当前返回的五位明文验证码，敏感字段，上线前应移除
@@ -286,7 +326,7 @@ POST /api/v1/auth/verifyToken · Bearer Token
 ~~~
 
 - code (string) 对应账号和用途的五位验证码，按字符串传递，保留前导零
-- codeType (integer) 用途整数，3=换绑手机号，4=换绑邮箱，5=设置密码，6=修改密码。密码操作可验证已绑定的手机号或邮箱
+- codeType (integer) 用途整数，3=换绑手机号，4=换绑邮箱，5=设置密码，6=修改密码，8=首次绑手机验证邮箱，9=首次绑邮箱验证手机。密码操作可验证已绑定的手机号或邮箱
 - number (string) 与发码时一致的已绑定手机号（含国家码）或邮箱。换绑时填写旧号码或旧邮箱
 
 ### 响应示例（application/json）

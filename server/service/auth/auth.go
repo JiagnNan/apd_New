@@ -8,7 +8,6 @@ import (
 	"github.com/JiagnNan/apd_New/commonlib/pkg/log"
 	"github.com/JiagnNan/apd_New/commonlib/redisx"
 	utils "github.com/JiagnNan/apd_New/commonlib/utils/phone"
-	"github.com/JiagnNan/apd_New/server/dao/auth"
 	model "github.com/JiagnNan/apd_New/server/model/auth"
 	"github.com/JiagnNan/apd_New/server/service/phone"
 	"golang.org/x/net/context"
@@ -19,13 +18,13 @@ type AuthSvc struct {
 	authDao    AuthCodeRepository
 	userDao    UserRepository
 	userPWDao  UserPasswordRepository
-	sessionDao *auth.SessionDao
+	sessionDao SessionRepository
 	phoneSvc   phone.PhoneSvc
 	jManager   *jwt.Manager
 }
 
 // NewAuthSvc 创建负责验证码、登录记录和会话管理的认证服务。
-func NewAuthSvc(authDao AuthCodeRepository, userDao UserRepository, userPWDao UserPasswordRepository, sessionDao *auth.SessionDao, jManager *jwt.Manager) *AuthSvc {
+func NewAuthSvc(authDao AuthCodeRepository, userDao UserRepository, userPWDao UserPasswordRepository, sessionDao SessionRepository, jManager *jwt.Manager) *AuthSvc {
 	return &AuthSvc{authDao: authDao, userDao: userDao, userPWDao: userPWDao, sessionDao: sessionDao, jManager: jManager}
 
 }
@@ -39,8 +38,11 @@ func (s *AuthSvc) CheckPhoneCode(ctx context.Context, phoneNumber, phoneCode str
 
 	code, err := s.GetAuthCode(ctx, number, codeType)
 	if err != nil {
+		if dbx.IsNotFound(err) {
+			return nil, errorx.ERR_PHONE_CODE_INVALID
+		}
 		log.Warnx(ctx, "GetAuthCode err:%v", err)
-		return nil, errorx.ERR_PHONE_CODE_INVALID
+		return nil, errorx.ERR_SERVER_INTERNAL
 	}
 	if code.ExpiresTime <= time.Now().Unix() || code.Deleted == 1 {
 		return nil, errorx.ERR_PHONE_CODE_INVALID

@@ -5,6 +5,8 @@ package auth
 
 import (
 	"context"
+	"github.com/JiagnNan/apd_New/commonlib/errorx"
+	"github.com/JiagnNan/apd_New/server/rpc/auth/authpb"
 
 	"github.com/JiagnNan/apd_New/api-gateway/internal/svc"
 	"github.com/JiagnNan/apd_New/api-gateway/internal/types"
@@ -28,7 +30,14 @@ func NewBindContactLogic(ctx context.Context, svcCtx *svc.ServiceContext) *BindC
 }
 
 func (l *BindContactLogic) BindContact(req *types.BindContactReq) (resp *types.BindContactResp, err error) {
-	// todo: add your logic here and delete this line
-
-	return
+	if req == nil {
+		return nil, errorx.ERR_PARAM_INVALID
+	}
+	_, err = l.svcCtx.Auth.BindContact(l.ctx, &authpb.BindContactReq{
+		Number: req.Number, Code: req.Code, VerifyToken: req.VerifyToken,
+	})
+	if err != nil {
+		return nil, err
+	}
+	return &types.BindContactResp{}, nil
 }

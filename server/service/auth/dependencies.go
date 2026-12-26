@@ -1,10 +1,21 @@
 package auth
 
 import (
+	dao "github.com/JiagnNan/apd_New/server/dao/auth"
 	auth "github.com/JiagnNan/apd_New/server/model/auth"
 	model "github.com/JiagnNan/apd_New/server/model/user"
 	"golang.org/x/net/context"
 )
+
+type SessionRepository interface {
+	SaveVerifyToken(context.Context, string, *auth.VerifyTokenInfo) error
+	GetVerifyToken(context.Context, string) (*auth.VerifyTokenInfo, error)
+	DeleteVerifyToken(context.Context, string) error
+	SaveSession(context.Context, int64, string, dao.Session) error
+	RotateSession(context.Context, int64, string, string, dao.Session) (bool, error)
+	DeleteSession(context.Context, int64, string, string, string) (bool, error)
+	DeleteAllSession(context.Context, int64, string, string, string) (bool, error)
+}
 
 type AuthCodeRepository interface {
 	GetAuthCode(ctx context.Context, phoneNumber string, codeType auth.CodeType) (*auth.AuthCode, error)

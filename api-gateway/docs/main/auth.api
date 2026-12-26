@@ -15,14 +15,14 @@ type RegisterReq {
 // SendCodeReq 申请验证码。当前已接入邮箱投递，手机短信通道待接入。
 type SendCodeReq {
     Number   string `json:"number"`   // 手机号（建议带国家码）或邮箱地址
-    CodeType string `json:"codeType"` // 用途字符串，"1"=登录，"2"=注册，"3"=换绑手机号，"4"=换绑邮箱，"5"=设置密码，"6"=修改密码，"7"=忘记密码
+    CodeType string `json:"codeType"` // 用途字符串，"1"=登录，"2"=注册，"3"=换绑手机号，"4"=换绑邮箱，"5"=设置密码，"6"=修改密码，"7"=忘记密码，"8"=首次绑定手机，"9"=首次绑定邮箱，"10"=新手机，"11"=新邮箱
 }
 
 // SendCodeResp 发码受理结果。可能复用有效验证码，响应成功不保证已投递。
 type SendCodeResp {
     PhoneCode string `json:"phoneCode"` // 当前返回的五位明文验证码，敏感字段，上线前应移除
     SentType  string `json:"sentType"`  // 发送渠道，"4"=短信或邮件，"5"=APP
-    CodeType  string `json:"codeType"`  // 与发码请求一致的用途字符串，调用 verifyToken 时将对应值转为整数（仅 3 至 6）
+    CodeType  string `json:"codeType"`  // 与发码请求一致的用途字符串，调用 verifyToken 时将对应值转为整数（仅 3 至 6、8、9）
     NextType  string `json:"nextType"`  // 预留字段，当前返回空字符串
     TimeOut   int64  `json:"timeOut"`   // 客户端建议等待秒数，当前为 60，倒计时结束后仍可能复用已有验证码
     ExpiresAt int64  `json:"expiresAt"` // 验证码过期时间（Unix 秒），当前未赋值，返回 0
@@ -55,7 +55,7 @@ type RefreshTokenReq {
 type VerifyTokenReq {
     number string `json:"number"` // 与发码时一致的已绑定手机号（含国家码）或邮箱。换绑时填写旧号码或旧邮箱
     code string `json:"code"` // 对应账号和用途的五位验证码，按字符串传递，保留前导零
-    code_type int64 `json:"codeType"` // 用途整数，3=换绑手机号，4=换绑邮箱，5=设置密码，6=修改密码。密码操作可验证已绑定的手机号或邮箱
+    code_type int64 `json:"codeType"` // 用途整数，3=换绑手机号，4=换绑邮箱，5=设置密码，6=修改密码，8=首次绑手机验证邮箱，9=首次绑邮箱验证手机。密码操作可验证已绑定的手机号或邮箱
 }
 
 // VerifyTokenResp 返回与当前用户、联系方式及用途绑定的短期凭证。
@@ -155,7 +155,7 @@ service main-api {
 
     @doc (
         summary: "绑定或换绑手机号、邮箱"
-        desc: "根据新联系方式类型和当前绑定状态完成首次绑定或换绑，需校验身份凭证及新联系方式验证码。"
+        desc: "根据新联系方式类型和当前绑定状态完成首次绑定或换绑，身份凭证用途为换手机 3、换邮箱 4、首次绑手机 8、首次绑邮箱 9。新手机用 10 发码，新邮箱用 11 发码。"
     )
     @handler BindContact
     post /bindContact (BindContactReq) returns (BindContactResp)

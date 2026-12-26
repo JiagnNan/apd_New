@@ -8,6 +8,7 @@
 | 账号认证 | [注册并登录](auth-integration.md#2-注册并登录) | `POST /api/v1/auth/register` | `X-Platform`、`number`、注册验证码 `code` | 保存登录会话 |
 | 账号认证 | [验证码登录](auth-integration.md#3-验证码登录) | `POST /api/v1/auth/login` | `X-Platform`、`number`、登录验证码 `code` | 替换同平台的旧会话 |
 | 账号认证 | [校验验证码](auth-integration.md#校验验证码并签发凭证) | `POST /api/v1/auth/verifyToken` | Bearer、`number`、`code`、整数 `codeType` | 获得 5 分钟有效的验证凭证 |
+| 账号认证 | [绑定或换绑联系方式](bind-contact-integration.md) | `POST /api/v1/auth/bindContact` | Bearer、新 `number`、新 `code`、`verifyToken` | 成功后刷新用户信息 |
 | 密码管理 | [查询密码状态](auth-integration.md#查询密码状态) | `POST /api/v1/auth/hasPassword` | Bearer，无业务参数 | 读取 `data.hasPassword` |
 | 会话管理 | [刷新两个 Token](session-integration.md) | `POST /api/v1/auth/refreshToken` | 请求体中的 `refreshToken` | 同时更新五个会话字段，原截止时间不变 |
 | 会话管理 | [退出登录](session-integration.md#退出登录) | `POST /api/v1/auth/logout` | Bearer、布尔值 `isAll` | 撤销当前平台或全部平台会话 |

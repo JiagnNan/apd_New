@@ -14,6 +14,200 @@
   },
   "openapi": "3.0.3",
   "paths": {
+    "/api/v1/auth/bindContact": {
+      "post": {
+        "description": "根据新联系方式类型和当前绑定状态完成首次绑定或换绑，身份凭证用途为换手机 3、换邮箱 4、首次绑手机 8、首次绑邮箱 9。新手机用 10 发码，新邮箱用 11 发码。",
+        "operationId": "BindContact",
+        "parameters": [
+          {
+            "example": "1.0.0",
+            "in": "header",
+            "name": "X-App-Version",
+            "required": false,
+            "schema": {
+              "default": "1.0.0",
+              "type": "string"
+            }
+          },
+          {
+            "example": "PC",
+            "in": "header",
+            "name": "X-Device-Model",
+            "required": false,
+            "schema": {
+              "default": "PC",
+              "type": "string"
+            }
+          },
+          {
+            "example": "zh-CN",
+            "in": "header",
+            "name": "X-Lang-Code",
+            "required": false,
+            "schema": {
+              "default": "zh-CN",
+              "type": "string"
+            }
+          },
+          {
+            "example": "zh-CN",
+            "in": "header",
+            "name": "X-Lang-Pack",
+            "required": false,
+            "schema": {
+              "default": "zh-CN",
+              "type": "string"
+            }
+          },
+          {
+            "example": "web",
+            "in": "header",
+            "name": "X-Platform",
+            "required": false,
+            "schema": {
+              "default": "web",
+              "enum": [
+                "web",
+                "android",
+                "ios"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "example": "zh-CN",
+            "in": "header",
+            "name": "X-System-Lang-Code",
+            "required": false,
+            "schema": {
+              "default": "zh-CN",
+              "type": "string"
+            }
+          },
+          {
+            "example": "Windows",
+            "in": "header",
+            "name": "X-System-Version",
+            "required": false,
+            "schema": {
+              "default": "Windows",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "code": "01234",
+                "number": "new@example.com",
+                "verifyToken": "{{verifyToken}}"
+              },
+              "schema": {
+                "example": {
+                  "code": "01234",
+                  "number": "new@example.com",
+                  "verifyToken": "{{verifyToken}}"
+                },
+                "properties": {
+                  "code": {
+                    "description": "新联系方式验证码",
+                    "example": "01234",
+                    "type": "string"
+                  },
+                  "number": {
+                    "description": "新手机号（含国家码）或新邮箱",
+                    "example": "new@example.com",
+                    "type": "string"
+                  },
+                  "verifyToken": {
+                    "description": "身份验证凭证",
+                    "example": "{{verifyToken}}",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "number",
+                  "code",
+                  "verifyToken"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 200,
+                  "data": {},
+                  "msg": "SUCCESS"
+                },
+                "schema": {
+                  "example": {
+                    "code": 200,
+                    "data": {},
+                    "msg": "SUCCESS"
+                  },
+                  "properties": {
+                    "code": {
+                      "description": "业务成功码",
+                      "enum": [
+                        200
+                      ],
+                      "example": 200,
+                      "format": "int32",
+                      "type": "integer"
+                    },
+                    "data": {
+                      "example": {},
+                      "properties": {},
+                      "type": "object"
+                    },
+                    "msg": {
+                      "description": "业务提示信息",
+                      "example": "SUCCESS",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "msg",
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "成功"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "code": 500001,
+                  "data": null,
+                  "msg": "服务器内部错误"
+                }
+              }
+            },
+            "description": "业务错误示例，实际响应以网关为准"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "summary": "绑定或换绑手机号、邮箱",
+        "tags": [
+          "认证管理"
+        ]
+      }
+    },
     "/api/v1/auth/hasPassword": {
       "post": {
         "description": "使用当前用户的 Bearer 访问令牌。请求体可留空或传 {}，无需传 userId。读取 data.hasPassword，未设置或已删除时返回 false。",
@@ -1147,7 +1341,7 @@
                 },
                 "properties": {
                   "codeType": {
-                    "description": "用途字符串，\"1\"=登录，\"2\"=注册，\"3\"=换绑手机号，\"4\"=换绑邮箱，\"5\"=设置密码，\"6\"=修改密码，\"7\"=忘记密码",
+                    "description": "用途字符串，\"1\"=登录，\"2\"=注册，\"3\"=换绑手机号，\"4\"=换绑邮箱，\"5\"=设置密码，\"6\"=修改密码，\"7\"=忘记密码，\"8\"=首次绑定手机，\"9\"=首次绑定邮箱，\"10\"=新手机，\"11\"=新邮箱",
                     "enum": [
                       "1",
                       "2",
@@ -1226,7 +1420,7 @@
                       },
                       "properties": {
                         "codeType": {
-                          "description": "与发码请求一致的用途字符串，调用 verifyToken 时将对应值转为整数（仅 3 至 6）",
+                          "description": "与发码请求一致的用途字符串，调用 verifyToken 时将对应值转为整数（仅 3 至 6、8、9）",
                           "enum": [
                             "1",
                             "2",
@@ -1420,7 +1614,7 @@
                     "type": "string"
                   },
                   "codeType": {
-                    "description": "用途整数，3=换绑手机号，4=换绑邮箱，5=设置密码，6=修改密码。密码操作可验证已绑定的手机号或邮箱",
+                    "description": "用途整数，3=换绑手机号，4=换绑邮箱，5=设置密码，6=修改密码，8=首次绑手机验证邮箱，9=首次绑邮箱验证手机。密码操作可验证已绑定的手机号或邮箱",
                     "enum": [
                       3,
                       4,

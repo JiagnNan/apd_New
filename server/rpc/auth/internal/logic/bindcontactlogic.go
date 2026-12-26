@@ -2,6 +2,7 @@ package logic
 
 import (
 	"context"
+	"github.com/JiagnNan/apd_New/commonlib/errorx"
 
 	"github.com/JiagnNan/apd_New/server/rpc/auth/authpb"
 	"github.com/JiagnNan/apd_New/server/rpc/auth/internal/svc"
@@ -25,7 +26,11 @@ func NewBindContactLogic(ctx context.Context, svcCtx *svc.ServiceContext) *BindC
 
 // 换绑phone or email
 func (l *BindContactLogic) BindContact(in *authpb.BindContactReq) (*authpb.BindContactResp, error) {
-	// todo: add your logic here and delete this line
-
+	if in == nil {
+		return nil, errorx.ERR_PARAM_INVALID
+	}
+	if err := l.svcCtx.AuthSvc.SetBindContact(l.ctx, in.VerifyToken, in.Number, in.Code); err != nil {
+		return nil, err
+	}
 	return &authpb.BindContactResp{}, nil
 }
